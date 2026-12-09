@@ -29,35 +29,27 @@ jobs:
         run: |
           mkdir -p ~/.gradle/init.d
           cat << 'EOF' > ~/.gradle/init.d/maven-mirror.gradle
-          allprojects {
-              buildscript {
-                  repositories {
-                      all { ArtifactRepository repo ->
-                          if (repo instanceof MavenArtifactRepository) {
-                              def url = repo.url.toString()
-                              if (url.startsWith('https://repo.maven.apache.org/maven2') || url.startsWith('https://repo1.maven.org/maven2')) {
-                                  repo.setUrl('https://maven-central.storage-download.googleapis.com/maven2/')
-                              }
-                          }
+          settingsEvaluated { settings ->
+              settings.pluginManagement.repositories.all { repo ->
+                  if (repo instanceof MavenArtifactRepository) {
+                      def url = repo.url.toString()
+                      if (url.startsWith('https://repo.maven.apache.org/maven2') || url.startsWith('https://repo1.maven.org/maven2')) {
+                          repo.setUrl('https://maven-central.storage-download.googleapis.com/maven2/')
                       }
-                      mavenCentral()
                   }
               }
-              repositories {
-                  all { ArtifactRepository repo ->
-                      if (repo instanceof MavenArtifactRepository) {
-                          def url = repo.url.toString()
-                          if (url.startsWith('https://repo.maven.apache.org/maven2') || url.startsWith('https://repo1.maven.org/maven2')) {
-                              repo.setUrl('https://maven-central.storage-download.googleapis.com/maven2/')
-                          }
+              settings.dependencyResolutionManagement.repositories.all { repo ->
+                  if (repo instanceof MavenArtifactRepository) {
+                      def url = repo.url.toString()
+                      if (url.startsWith('https://repo.maven.apache.org/maven2') || url.startsWith('https://repo1.maven.org/maven2')) {
+                          repo.setUrl('https://maven-central.storage-download.googleapis.com/maven2/')
                       }
                   }
-                  mavenCentral()
               }
           }
-          settingsEvaluated { settings ->
-              settings.pluginManagement.repositories {
-                  all { ArtifactRepository repo ->
+          allprojects {
+              buildscript {
+                  repositories.all { repo ->
                       if (repo instanceof MavenArtifactRepository) {
                           def url = repo.url.toString()
                           if (url.startsWith('https://repo.maven.apache.org/maven2') || url.startsWith('https://repo1.maven.org/maven2')) {
@@ -65,7 +57,6 @@ jobs:
                           }
                       }
                   }
-                  mavenCentral()
               }
           }
           EOF
@@ -108,4 +99,3 @@ jobs:
         with:
           name: PocketMod-APK
           path: app/build/outputs/apk/release/app-release.apk
-          
