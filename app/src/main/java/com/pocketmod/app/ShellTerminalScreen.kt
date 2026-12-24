@@ -1,4 +1,4 @@
-﻿package com.pocketmod.app
+package com.pocketmod.app
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -604,7 +604,7 @@ fun ShellTerminalScreen(
                         color = if (ok) Color(0xFF166534) else Color(0xFF991B1B)
                     ) {
                         Text(
-                            text = "Exit ${meta.exitCode} â€¢ ${meta.elapsedMs}ms â€¢ ${outputLineCount}L",
+                            text = "Exit ${meta.exitCode} • ${meta.elapsedMs}ms • ${outputLineCount}L",
                             style = MaterialTheme.typography.labelSmall,
                             color = Color.White,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
@@ -643,9 +643,9 @@ fun ShellTerminalScreen(
                     Text(
                         text = displayedOutput.ifEmpty {
                             "PocketMod aShell Terminal (Shizuku UID 2000)\n\n" +
-                                "â€¢ Pick a game above, type a number or keyword (like your score or coins), and tap 'Find Value' or 'Changed Files'.\n" +
-                                "â€¢ Or type/paste any ADB shell command (leading 'adb shell' is stripped automatically) and tap Run.\n" +
-                                "â€¢ Toggle 'Inside App (run-as)' to run commands directly inside a patched game's private data folder."
+                                "• Pick a game above, type a number or keyword (like your score or coins), and tap 'Find Value' or 'Changed Files'.\n" +
+                                "• Or type/paste any ADB shell command (leading 'adb shell' is stripped automatically) and tap Run.\n" +
+                                "• Toggle 'Inside App (run-as)' to run commands directly inside a patched game's private data folder."
                         },
                         style = TextStyle(
                             fontFamily = FontFamily.Monospace,
@@ -757,7 +757,7 @@ fun ShellTerminalScreen(
                             ) {
                                 Column(Modifier.padding(10.dp)) {
                                     Text(
-                                        text = app.label + if (app.isDebuggable) " â€¢ DEBUGGABLE" else "",
+                                        text = app.label + if (app.isDebuggable) " • DEBUGGABLE" else "",
                                         fontWeight = FontWeight.SemiBold,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
