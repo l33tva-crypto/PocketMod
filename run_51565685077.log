@@ -1,0 +1,281 @@
+﻿build	Build Optimized Release APK	∩╗┐2026-12-24T10:28:47.3484099Z ##[group]Run gradle assembleRelease --stacktrace
+build	Build Optimized Release APK	2026-12-24T10:28:47.3484550Z ^[[36;1mgradle assembleRelease --stacktrace^[[0m
+build	Build Optimized Release APK	2026-12-24T10:28:47.3518911Z shell: /usr/bin/bash -e {0}
+build	Build Optimized Release APK	2026-12-24T10:28:47.3519141Z env:
+build	Build Optimized Release APK	2026-12-24T10:28:47.3519338Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+build	Build Optimized Release APK	2026-12-24T10:28:47.3519650Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+build	Build Optimized Release APK	2026-12-24T10:28:47.3519889Z   MAVEN_ARGS: -ntp
+build	Build Optimized Release APK	2026-12-24T10:28:47.3520053Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+build	Build Optimized Release APK	2026-12-24T10:28:47.3520248Z   GRADLE_USER_HOME: /home/runner/.gradle
+build	Build Optimized Release APK	2026-12-24T10:28:47.3520441Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+build	Build Optimized Release APK	2026-12-24T10:28:47.3520724Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+build	Build Optimized Release APK	2026-12-24T10:28:47.3521027Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+build	Build Optimized Release APK	2026-12-24T10:28:47.3521227Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+build	Build Optimized Release APK	2026-12-24T10:28:47.3521401Z ##[endgroup]
+build	Build Optimized Release APK	2026-12-24T10:28:47.8403334Z 
+build	Build Optimized Release APK	2026-12-24T10:28:47.8404261Z Welcome to Gradle 8.10.2!
+build	Build Optimized Release APK	2026-12-24T10:28:47.8404697Z 
+build	Build Optimized Release APK	2026-12-24T10:28:47.8405000Z Here are the highlights of this release:
+build	Build Optimized Release APK	2026-12-24T10:28:47.8405474Z  - Support for Java 23
+build	Build Optimized Release APK	2026-12-24T10:28:47.8405917Z  - Faster configuration cache
+build	Build Optimized Release APK	2026-12-24T10:28:47.8406272Z  - Better configuration cache reports
+build	Build Optimized Release APK	2026-12-24T10:28:47.8406531Z 
+build	Build Optimized Release APK	2026-12-24T10:28:47.8406881Z For more details see https://docs.gradle.org/8.10.2/release-notes.html
+build	Build Optimized Release APK	2026-12-24T10:28:47.8433345Z 
+build	Build Optimized Release APK	2026-12-24T10:28:48.0384270Z Starting a Gradle Daemon (subsequent builds will be faster)
+build	Build Optimized Release APK	2026-12-24T10:28:57.0429500Z > Task :app:buildKotlinToolingMetadata
+build	Build Optimized Release APK	2026-12-24T10:28:57.0440879Z > Task :app:preBuild UP-TO-DATE
+build	Build Optimized Release APK	2026-12-24T10:28:57.0441594Z > Task :app:preReleaseBuild UP-TO-DATE
+build	Build Optimized Release APK	2026-12-24T10:28:57.4366573Z > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+build	Build Optimized Release APK	2026-12-24T10:28:57.4368898Z > Task :app:generateReleaseBuildConfig
+build	Build Optimized Release APK	2026-12-24T10:28:57.5369551Z > Task :app:generateReleaseResValues
+build	Build Optimized Release APK	2026-12-24T10:28:57.5378964Z > Task :app:checkReleaseAarMetadata
+build	Build Optimized Release APK	2026-12-24T10:28:57.5388625Z > Task :app:mapReleaseSourceSetPaths
+build	Build Optimized Release APK	2026-12-24T10:28:57.5388928Z > Task :app:generateReleaseResources
+build	Build Optimized Release APK	2026-12-24T10:28:57.9364547Z > Task :app:compileReleaseAidl
+build	Build Optimized Release APK	2026-12-24T10:28:58.3383580Z > Task :app:packageReleaseResources
+build	Build Optimized Release APK	2026-12-24T10:29:00.8367466Z > Task :app:createReleaseCompatibleScreenManifests
+build	Build Optimized Release APK	2026-12-24T10:29:00.8371024Z > Task :app:mergeReleaseResources
+build	Build Optimized Release APK	2026-12-24T10:29:00.8371524Z > Task :app:extractDeepLinksRelease
+build	Build Optimized Release APK	2026-12-24T10:29:00.8372041Z > Task :app:parseReleaseLocalResources
+build	Build Optimized Release APK	2026-12-24T10:29:00.9394215Z > Task :app:processReleaseMainManifest
+build	Build Optimized Release APK	2026-12-24T10:29:01.0376796Z > Task :app:processReleaseManifest
+build	Build Optimized Release APK	2026-12-24T10:29:01.0393582Z > Task :app:processReleaseManifestForPackage
+build	Build Optimized Release APK	2026-12-24T10:29:01.0394895Z > Task :app:javaPreCompileRelease
+build	Build Optimized Release APK	2026-12-24T10:29:01.1384230Z > Task :app:extractProguardFiles
+build	Build Optimized Release APK	2026-12-24T10:29:01.2384371Z > Task :app:mergeReleaseJniLibFolders
+build	Build Optimized Release APK	2026-12-24T10:29:01.2393602Z > Task :app:mergeReleaseNativeLibs
+build	Build Optimized Release APK	2026-12-24T10:29:01.4375687Z > Task :app:processReleaseResources
+build	Build Optimized Release APK	2026-12-24T10:29:01.4376660Z > Task :app:desugarReleaseFileDependencies
+build	Build Optimized Release APK	2026-12-24T10:29:01.4377100Z 
+build	Build Optimized Release APK	2026-12-24T10:29:01.4377388Z > Task :app:stripReleaseDebugSymbols
+build	Build Optimized Release APK	2026-12-24T10:29:01.4378140Z Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
+build	Build Optimized Release APK	2026-12-24T10:29:01.4378700Z 
+build	Build Optimized Release APK	2026-12-24T10:29:01.4378978Z > Task :app:checkReleaseDuplicateClasses
+build	Build Optimized Release APK	2026-12-24T10:29:01.8374270Z > Task :app:extractReleaseNativeSymbolTables
+build	Build Optimized Release APK	2026-12-24T10:29:01.8385260Z > Task :app:mergeReleaseStartupProfile
+build	Build Optimized Release APK	2026-12-24T10:29:01.8424292Z > Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+build	Build Optimized Release APK	2026-12-24T10:29:02.1401785Z > Task :app:mergeReleaseArtProfile
+build	Build Optimized Release APK	2026-12-24T10:29:02.1423870Z > Task :app:mergeReleaseShaders
+build	Build Optimized Release APK	2026-12-24T10:29:02.1424760Z > Task :app:compileReleaseShaders NO-SOURCE
+build	Build Optimized Release APK	2026-12-24T10:29:02.1434714Z > Task :app:generateReleaseAssets UP-TO-DATE
+build	Build Optimized Release APK	2026-12-24T10:29:02.2374790Z > Task :app:mergeReleaseAssets
+build	Build Optimized Release APK	2026-12-24T10:29:02.2393727Z > Task :app:compressReleaseAssets
+build	Build Optimized Release APK	2026-12-24T10:29:02.4424229Z > Task :app:extractReleaseVersionControlInfo
+build	Build Optimized Release APK	2026-12-24T10:29:02.8394139Z > Task :app:collectReleaseDependencies
+build	Build Optimized Release APK	2026-12-24T10:29:02.8423865Z > Task :app:optimizeReleaseResources
+build	Build Optimized Release APK	2026-12-24T10:29:02.9397856Z > Task :app:sdkReleaseDependencyData
+build	Build Optimized Release APK	2026-12-24T10:29:02.9419999Z > Task :app:validateSigningRelease
+build	Build Optimized Release APK	2026-12-24T10:29:02.9463866Z > Task :app:writeReleaseAppMetadata
+build	Build Optimized Release APK	2026-12-24T10:29:02.9487669Z > Task :app:writeReleaseSigningConfigVersions
+build	Build Optimized Release APK	2026-12-24T10:29:09.8389312Z > Task :app:mergeExtDexRelease
+build	Build Optimized Release APK	2026-12-24T10:29:17.4370838Z e: file:///home/runner/work/PocketMod/PocketMod/app/src/main/java/com/pocketmod/app/PocketModGuide.kt:44:111 Unresolved reference 'APK'.
+build	Build Optimized Release APK	2026-12-24T10:29:17.4371553Z 
+build	Build Optimized Release APK	2026-12-24T10:29:17.4394187Z > Task :app:compileReleaseKotlin FAILED
+build	Build Optimized Release APK	2026-12-24T10:29:17.5364117Z gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798108130652.json
+build	Build Optimized Release APK	2026-12-24T10:29:17.5444120Z 
+build	Build Optimized Release APK	2026-12-24T10:29:17.5474144Z FAILURE: Build failed with an exception.
+build	Build Optimized Release APK	2026-12-24T10:29:17.5493577Z 
+build	Build Optimized Release APK	2026-12-24T10:29:17.5494083Z 38 actionable tasks: 38 executed
+build	Build Optimized Release APK	2026-12-24T10:29:17.5494764Z * What went wrong:
+build	Build Optimized Release APK	2026-12-24T10:29:17.5495302Z Execution failed for task ':app:compileReleaseKotlin'.
+build	Build Optimized Release APK	2026-12-24T10:29:17.5496278Z > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+build	Build Optimized Release APK	2026-12-24T10:29:17.5497130Z    > Compilation error. See log for more details
+build	Build Optimized Release APK	2026-12-24T10:29:17.5497508Z 
+build	Build Optimized Release APK	2026-12-24T10:29:17.5497721Z * Try:
+build	Build Optimized Release APK	2026-12-24T10:29:17.5498141Z > Run with --info or --debug option to get more log output.
+build	Build Optimized Release APK	2026-12-24T10:29:17.5498664Z > Run with --scan to get full insights.
+build	Build Optimized Release APK	2026-12-24T10:29:17.5499120Z > Get more help at https://help.gradle.org.
+build	Build Optimized Release APK	2026-12-24T10:29:17.5499477Z 
+build	Build Optimized Release APK	2026-12-24T10:29:17.5499700Z * Exception is:
+build	Build Optimized Release APK	2026-12-24T10:29:17.5500279Z org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:compileReleaseKotlin'.
+build	Build Optimized Release APK	2026-12-24T10:29:17.5501500Z 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:130)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5502425Z 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:293)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5503391Z 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:128)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5504465Z 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:116)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5505518Z 	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5506640Z 	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5507765Z 	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5508819Z 	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5509794Z 	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5510777Z 	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5511735Z 	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5512670Z 	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5514547Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5515753Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5517099Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5518202Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5519178Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5520151Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5521129Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5522195Z 	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5523184Z 	at org.gradle.execution.plan.LocalTaskNodeExecutor.execute(LocalTaskNodeExecutor.java:42)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5524042Z 	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:331)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5525036Z 	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:318)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5526127Z 	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:314)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5527104Z 	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5528044Z 	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:314)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5529168Z 	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:303)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5530116Z 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5530878Z 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5531715Z 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5532681Z 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5534150Z Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+build	Build Optimized Release APK	2026-12-24T10:29:17.5535528Z 	at org.gradle.workers.internal.DefaultWorkerExecutor$WorkItemExecution.waitForCompletion(DefaultWorkerExecutor.java:287)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5536568Z 	at org.gradle.internal.work.DefaultAsyncWorkTracker.lambda$waitForItemsAndGatherFailures$2(DefaultAsyncWorkTracker.java:130)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5537401Z 	at org.gradle.internal.Factories$1.create(Factories.java:31)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5538130Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.withoutLocks(DefaultWorkerLeaseService.java:335)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5539031Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.withoutLocks(DefaultWorkerLeaseService.java:318)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5539927Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.withoutLock(DefaultWorkerLeaseService.java:323)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5540885Z 	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForItemsAndGatherFailures(DefaultAsyncWorkTracker.java:126)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5541917Z 	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForItemsAndGatherFailures(DefaultAsyncWorkTracker.java:92)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5543334Z 	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForAll(DefaultAsyncWorkTracker.java:78)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5583397Z 	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForCompletion(DefaultAsyncWorkTracker.java:66)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5604003Z 	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:252)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5604978Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:29)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5605880Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:26)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5606768Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5607665Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5608556Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5609479Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5610359Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:47)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5611198Z 	at org.gradle.api.internal.tasks.execution.TaskExecution.executeAction(TaskExecution.java:229)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5611989Z 	at org.gradle.api.internal.tasks.execution.TaskExecution.executeActions(TaskExecution.java:212)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5612823Z 	at org.gradle.api.internal.tasks.execution.TaskExecution.executeWithPreviousOutputFiles(TaskExecution.java:195)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5613799Z 	at org.gradle.api.internal.tasks.execution.TaskExecution.execute(TaskExecution.java:162)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5614523Z 	at org.gradle.internal.execution.steps.ExecuteStep.executeInternal(ExecuteStep.java:105)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5615248Z 	at org.gradle.internal.execution.steps.ExecuteStep.access$000(ExecuteStep.java:44)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5615929Z 	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:59)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5616589Z 	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:56)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5617472Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5618563Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5619506Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5620363Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5621199Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5622051Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5622998Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5623758Z 	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:56)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5624396Z 	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:44)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5625359Z 	at org.gradle.internal.execution.steps.CancelExecutionStep.execute(CancelExecutionStep.java:42)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5626110Z 	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5627003Z 	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5627847Z 	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:50)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5628712Z 	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:28)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5630243Z 	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:67)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5631115Z 	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:37)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5632161Z 	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:61)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5634099Z 	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:26)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5635804Z 	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:69)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5636780Z 	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:46)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5637678Z 	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:40)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5638500Z 	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:29)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5639320Z 	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:189)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5640107Z 	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$1(BuildCacheStep.java:75)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5640786Z 	at org.gradle.internal.Either$Right.fold(Either.java:175)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5641568Z 	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5642346Z 	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:73)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5643606Z 	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:48)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5645884Z 	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:46)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5647100Z 	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:35)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5648125Z 	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5649183Z 	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5650100Z 	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5651125Z 	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5652230Z 	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5653722Z 	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5655082Z 	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:49)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5656493Z 	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:27)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5671266Z 	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:71)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5680689Z 	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:39)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5681520Z 	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:65)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5682182Z 	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:36)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5682818Z 	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:107)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5683548Z 	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:56)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5684720Z 	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:64)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5685768Z 	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:43)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5687014Z 	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.executeWithNonEmptySources(AbstractSkipEmptyWorkStep.java:125)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5687840Z 	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:61)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5688601Z 	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:36)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5689462Z 	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5690397Z 	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:36)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5691227Z 	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:23)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5692027Z 	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:75)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5692758Z 	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:41)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5693654Z 	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$execute$0(AssignMutableWorkspaceStep.java:35)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5694416Z 	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:289)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5695144Z 	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:31)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5695970Z 	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:22)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5696834Z 	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5697602Z 	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5698818Z 	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5699923Z 	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5701003Z 	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5701912Z 	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5702636Z 	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5703705Z 	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:48)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5704349Z 	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:35)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5705064Z 	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:61)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5705954Z 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:127)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5706926Z 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:116)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5707874Z 	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5708842Z 	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5709836Z 	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5711003Z 	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5711874Z 	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5713054Z 	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5713843Z 	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5714619Z 	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5715565Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5716619Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5717569Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5718465Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5719383Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5720335Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5721127Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5721954Z 	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5722734Z 	at org.gradle.execution.plan.LocalTaskNodeExecutor.execute(LocalTaskNodeExecutor.java:42)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5723644Z 	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:331)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5724557Z 	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:318)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5725518Z 	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:314)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5726407Z 	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5727276Z 	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:314)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5728268Z 	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:303)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5729121Z 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5729787Z 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5730466Z 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5731150Z 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5731868Z Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilation error. See log for more details
+build	Build Optimized Release APK	2026-12-24T10:29:17.5732621Z 	at org.jetbrains.kotlin.gradle.tasks.TasksUtilsKt.throwExceptionIfCompilationFailed(tasksUtils.kt:21)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5733485Z 	at org.jetbrains.kotlin.compilerRunner.GradleKotlinCompilerWork.run(GradleKotlinCompilerWork.kt:119)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5734385Z 	at org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction.execute(GradleCompilerRunnerWithWorkers.kt:76)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5735429Z 	at org.gradle.workers.internal.DefaultWorkerServer.execute(DefaultWorkerServer.java:63)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5736093Z 	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:66)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5736780Z 	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:62)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5737601Z 	at org.gradle.internal.classloader.ClassLoaderUtils.executeInClassloader(ClassLoaderUtils.java:100)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5738311Z 	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.lambda$execute$0(NoIsolationWorkerFactory.java:62)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5738928Z 	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:44)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5739424Z 	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:41)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5740167Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5741163Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5742040Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5742802Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5743671Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5744418Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5745164Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5745868Z 	at org.gradle.workers.internal.AbstractWorker.executeWrappedInBuildOperation(AbstractWorker.java:41)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5746627Z 	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.execute(NoIsolationWorkerFactory.java:59)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5747363Z 	at org.gradle.workers.internal.DefaultWorkerExecutor.lambda$submitWork$0(DefaultWorkerExecutor.java:174)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5748212Z 	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runExecution(DefaultConditionalExecutionQueue.java:194)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5749173Z 	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.access$700(DefaultConditionalExecutionQueue.java:127)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5750087Z 	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner$1.run(DefaultConditionalExecutionQueue.java:169)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5750755Z 	at org.gradle.internal.Factories$1.create(Factories.java:31)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5751310Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:263)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5752048Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:127)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5752933Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:132)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5753774Z 	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runBatch(DefaultConditionalExecutionQueue.java:164)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5754698Z 	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.run(DefaultConditionalExecutionQueue.java:133)
+build	Build Optimized Release APK	2026-12-24T10:29:17.5755213Z 	... 2 more
+build	Build Optimized Release APK	2026-12-24T10:29:17.5755345Z 
+build	Build Optimized Release APK	2026-12-24T10:29:17.5755353Z 
+build	Build Optimized Release APK	2026-12-24T10:29:17.5755451Z BUILD FAILED in 30s
+build	Build Optimized Release APK	2026-12-24T10:29:18.0147389Z ##[error]Process completed with exit code 1.
