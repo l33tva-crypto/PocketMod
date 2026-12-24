@@ -41,7 +41,7 @@ private val defaultGuideSections = listOf(
             GuideStep(
                 title = "Start Shizuku via ADB",
                 detail = "If libshizuku.so isn't extracted under /data/app/, extract it to /data/local/tmp and run it:",
-                command = "APK=$(pm path moe.shizuku.privileged.api | head -n1 | cut -d: -f2)\nunzip -o -j \"$APK\" 'lib/x86_64/libshizuku.so' -d /data/local/tmp\nchmod 755 /data/local/tmp/libshizuku.so\n/data/local/tmp/libshizuku.so",
+                command = """APK=$(pm path moe.shizuku.privileged.api | head -n1 | cut -d: -f2); unzip -o -j "$APK" 'lib/x86_64/libshizuku.so' -d /data/local/tmp && chmod 755 /data/local/tmp/libshizuku.so && /data/local/tmp/libshizuku.so""",
                 verification = "Output ends with: shizuku_starter exit with 0. Open Shizuku and confirm it shows 'Running via ADB'."
             ),
             GuideStep(
