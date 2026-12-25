@@ -2588,3 +2588,45 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+suspend fun ensureRepositoryExists(
+    token: String,
+    owner: String,
+    repoName: String,
+    isPrivate: Boolean = true
+): Result<Unit> = withContext(Dispatchers.IO) {
+    runCatching {
+        val checkConn = (URL("https://api.github.com/repos/$owner/$repoName").openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            setRequestProperty("Authorization", "Bearer $token")
+            setRequestProperty("Accept", "application/vnd.github+json")
+            setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
+            connectTimeout = 15_000
+            readTimeout = 15_000
+        }
+        val checkCode = checkConn.responseCode
+        checkConn.disconnect()
+        if (checkCode == 200) return@runCatching
+        check(checkCode == 404) { "Repo check failed with HTTP $checkCode" }
+
+        val payload = JSONObject().apply {
+            put("name", repoName)
+            put("private", isPrivate)
+            put("auto_init", true)
+        }.toString()
+
+        val createConn = (URL("https://api.github.com/user/repos").openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            doOutput = true
+            setRequestProperty("Authorization", "Bearer $token")
+            setRequestProperty("Accept", "application/vnd.github+json")
+            setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
+            setRequestProperty("Content-Type", "application/json; charset=utf-8")
+            connectTimeout = 15_000
+            readTimeout = 15_000
+        }
+        createConn.outputStream.use { it.write(payload.toByteArray(Charsets.UTF_8)) }
+        val createCode = createConn.responseCode
+        createConn.disconnect()
+        check(createCode in 200..201) { "Failed to create repo $owner/$repoName (HTTP $createCode)" }
+    }
+}
