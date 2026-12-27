@@ -349,6 +349,12 @@ object SelfBuildAppEngine {
 
         // 0. Check repo access & auto-detect default branch (main vs master)
         onStatus("Checking $owner/$repo on GitHub...")
+        ensureRepositoryExists(
+        token = token,
+        owner = owner,
+        repoName = repo,
+        isPrivate = true
+    ).getOrThrow()
         val repoUrl = "https://api.github.com/repos/$owner/$repo"
         val repoConn = (URL(repoUrl).openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
