@@ -1415,11 +1415,14 @@ fun PatcherScreen(
             item(key = "sort_label") {
                 Text("Sort:", style = MaterialTheme.typography.labelMedium)
             }
-            items(AppSortOption.entries, key = { it.name }) { option ->
-                FilterChip(
-                    selected = sortOption == option,
-                    onClick = { sortOption = option },
-                    label = { Text(option.label) }
+            item(span = { androidx.compose.foundation.lazy.GridItemSpan(maxLineSpan) }) {
+    PocketModFilterDropdown(
+        selectedLabel = sortOption.label,
+        options = AppSortOption.entries.map { it.label },
+        onSelectIndex = { idx -> sortOption = AppSortOption.entries[idx] },
+        label = "Sort"
+    )
+}
                 )
             }
         }
@@ -7834,4 +7837,5 @@ private fun protectionBadgeColor(level: ProtectionLevel): Color {
         ProtectionLevel.PAIRIP_NATIVE -> Color(0xFF8C2D2D)
     }
 }
+
 

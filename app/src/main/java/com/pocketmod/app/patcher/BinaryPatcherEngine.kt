@@ -1,4 +1,4 @@
-package com.pocketmod.app.patcher
+﻿package com.pocketmod.app.patcher
 
 import android.content.Context
 import android.content.pm.PackageManager
@@ -28,6 +28,7 @@ data class ManifestPatchOptions(
     val allowBackup: Boolean = true,
     val exportAllComponents: Boolean = false,
     val stripAdComponents: Boolean = false
+    val customAppName: String? = null
 )
 
 @Immutable
@@ -232,7 +233,7 @@ object BinaryPatcherEngine {
                                 val mb = String.format(Locale.US, "%.1f", downloadedBytes / (1024.0 * 1024.0))
                                 if (totalBytes > 0L) {
                                     val pct = ((downloadedBytes * 100L) / totalBytes).coerceIn(0L, 100L)
-                                    onStatus("Downloading $rawName ($pct% • $mb MB)...")
+                                    onStatus("Downloading $rawName ($pct% â€¢ $mb MB)...")
                                 } else {
                                     onStatus("Downloading $rawName ($mb MB)...")
                                 }
@@ -603,6 +604,7 @@ object BinaryPatcherEngine {
                     }
                 }
             }
+        AppNamePatcher.applyCustomAppName(manifest, options.customAppName)
 
             manifest.refresh()
             onStatus("Repacking modified APK...")
@@ -926,3 +928,4 @@ object BinaryPatcherEngine {
         }.getOrNull() ?: uri.lastPathSegment?.substringAfterLast('/')
     }
 }
+
