@@ -1,0 +1,25 @@
+[35mapp/src/main/java/com/pocketmod/app/MainActivity.kt[m[36m:[m[32m97[m[36m:[mimport com.pocketmod.app.patcher.[1;31mBinaryPatcherEngine[m
+[35mapp/src/main/java/com/pocketmod/app/MainActivity.kt[m[36m:[m[32m98[m[36m:[mimport com.pocketmod.app.patcher.[1;31mBinaryPatcherEngine[m.ModdedApkArtifact
+[35mapp/src/main/java/com/pocketmod/app/MainActivity.kt[m[36m:[m[32m1159[m[36m:[m        savedModdedApks = [1;31mBinaryPatcherEngine[m.listSavedModdedApks(context)
+[35mapp/src/main/java/com/pocketmod/app/MainActivity.kt[m[36m:[m[32m1188[m[36m:[m                val workingFile = [1;31mBinaryPatcherEngine[m.prepareWorkingApkFromInstalled(
+[35mapp/src/main/java/com/pocketmod/app/MainActivity.kt[m[36m:[m[32m1224[m[36m:[m                    val workingFile = [1;31mBinaryPatcherEngine[m.prepareWorkingApkFromUri(
+[35mapp/src/main/java/com/pocketmod/app/MainActivity.kt[m[36m:[m[32m1745[m[36m:[m                                    val freed = [1;31mBinaryPatcherEngine[m.deleteAllSavedModdedApks(context)
+[35mapp/src/main/java/com/pocketmod/app/MainActivity.kt[m[36m:[m[32m1748[m[36m:[m                                        savedModdedApks = [1;31mBinaryPatcherEngine[m.listSavedModdedApks(context)
+[35mapp/src/main/java/com/pocketmod/app/MainActivity.kt[m[36m:[m[32m1842[m[36m:[m                                                [1;31mBinaryPatcherEngine[m.deleteSavedModdedApk(artifact.file)
+[35mapp/src/main/java/com/pocketmod/app/MainActivity.kt[m[36m:[m[32m1844[m[36m:[m                                                    savedModdedApks = [1;31mBinaryPatcherEngine[m.listSavedModdedApks(context)
+[35mapp/src/main/java/com/pocketmod/app/MainActivity.kt[m[36m:[m[32m2103[m[36m:[m                    savedModdedApks = [1;31mBinaryPatcherEngine[m.listSavedModdedApks(context)
+[35mapp/src/main/java/com/pocketmod/app/MainActivity.kt[m[36m:[m[32m2109[m[36m:[m                    savedModdedApks = [1;31mBinaryPatcherEngine[m.listSavedModdedApks(context)
+[35mapp/src/main/java/com/pocketmod/app/MainActivity.kt[m[36m:[m[32m2150[m[36m:[m                    savedModdedApks = [1;31mBinaryPatcherEngine[m.listSavedModdedApks(context)
+[35mapp/src/main/java/com/pocketmod/app/MainActivity.kt[m[36m:[m[32m2188[m[36m:[m                    savedModdedApks = [1;31mBinaryPatcherEngine[m.listSavedModdedApks(context)
+[35mapp/src/main/java/com/pocketmod/app/MainActivity.kt[m[36m:[m[32m6175[m[36m:[m        val info = [1;31mBinaryPatcherEngine[m.inspectWorkingApk(context, workingApk)
+[35mapp/src/main/java/com/pocketmod/app/MainActivity.kt[m[36m:[m[32m6303[m[36m:[m                                                        [1;31mBinaryPatcherEngine[m.signWorkingApk(context, workingApk) { msg ->
+[35mapp/src/main/java/com/pocketmod/app/MainActivity.kt[m[36m:[m[32m6326[m[36m:[m                                                        [1;31mBinaryPatcherEngine[m.signWorkingApk(context, workingApk) { msg ->
+[35mapp/src/main/java/com/pocketmod/app/MainActivity.kt[m[36m:[m[32m6383[m[36m:[m                                            [1;31mBinaryPatcherEngine[m.applyManifestPatchesAndSign(
+[35mapp/src/main/java/com/pocketmod/app/MainActivity.kt[m[36m:[m[32m6454[m[36m:[m                                                    [1;31mBinaryPatcherEngine[m.searchHexInNativeLib(workingApk, libPath, hexSearchPattern)
+[35mapp/src/main/java/com/pocketmod/app/MainActivity.kt[m[36m:[m[32m6514[m[36m:[m                                            val off = [1;31mBinaryPatcherEngine[m.parseOffsetString(offsetInput)
+[35mapp/src/main/java/com/pocketmod/app/MainActivity.kt[m[36m:[m[32m6521[m[36m:[m                                                        [1;31mBinaryPatcherEngine[m.readHexAtOffset(workingApk, libPath, off)
+[35mapp/src/main/java/com/pocketmod/app/MainActivity.kt[m[36m:[m[32m6581[m[36m:[m                                        val off = [1;31mBinaryPatcherEngine[m.parseOffsetString(offsetInput)
+[35mapp/src/main/java/com/pocketmod/app/MainActivity.kt[m[36m:[m[32m6588[m[36m:[m                                                    [1;31mBinaryPatcherEngine[m.patchNativeLibAtOffsetAndSign(
+[35mapp/src/main/java/com/pocketmod/app/MainActivity.kt[m[36m:[m[32m6597[m[36m:[m                                                    offsetPreview = [1;31mBinaryPatcherEngine[m.readHexAtOffset(updated, libPath, off)
+[35mapp/src/main/java/com/pocketmod/app/MainActivity.kt[m[36m:[m[32m7625[m[36m:[m                                val file = [1;31mBinaryPatcherEngine[m.downloadWorkingApkFromUrl(
+[35mapp/src/main/java/com/pocketmod/app/patcher/BinaryPatcherEngine.kt[m[36m:[m[32m99[m[36m:[mobject [1;31mBinaryPatcherEngine[m {
