@@ -21,11 +21,67 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Verify Google Services config
+      - name: Ensure Google Services config
+        id: google_services
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        shell: bash
         run: |
-          if [ ! -f app/google-services.json ]; then
-            echo "::error::app/google-services.json is missing from the repository."
-            exit 1
+          set -euo pipefail
+          if [ -f app/google-services.json ]; then
+            echo "mode=repo" >> "$GITHUB_OUTPUT"
+            echo "Using app/google-services.json from repository."
+          elif [ -n "${GOOGLE_SERVICES_JSON//[[:space:]]/}" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+            python3 - <<'PY'
+          import json, sys
+          with open("app/google-services.json", "r", encoding="utf-8") as f:
+              data = json.load(f)
+          clients = data.get("client", [])
+          packages = [
+              c.get("client_info", {}).get("android_client_info", {}).get("package_name")
+              for c in clients
+          ]
+          if "com.pocketmod.app" not in packages:
+              print("::error::GOOGLE_SERVICES_JSON secret does not contain package com.pocketmod.app.")
+              sys.exit(1)
+          PY
+            echo "mode=secret" >> "$GITHUB_OUTPUT"
+            echo "Using app/google-services.json from GOOGLE_SERVICES_JSON secret."
+          else
+            cat > app/google-services.json <<'EOF'
+          {
+            "project_info": {
+              "project_number": "000000000000",
+              "project_id": "pocketmod-placeholder",
+              "storage_bucket": "pocketmod-placeholder.firebasestorage.app"
+            },
+            "client": [
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:000000000000:android:0000000000000000000000",
+                  "android_client_info": {
+                    "package_name": "com.pocketmod.app"
+                  }
+                },
+                "oauth_client": [],
+                "api_key": [
+                  {
+                    "current_key": "placeholder-not-a-real-key"
+                  }
+                ],
+                "services": {
+                  "appinvite_service": {
+                    "other_platform_oauth_client": []
+                  }
+                }
+              }
+            ],
+            "configuration_version": "1"
+          }
+          EOF
+            echo "::warning::app/google-services.json and GOOGLE_SERVICES_JSON secret were not found; generated a placeholder config so PocketMod builds cleanly. Live Gemini AI requires setting GOOGLE_SERVICES_JSON in GitHub Actions secrets."
+            echo "mode=placeholder" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Ensure persistent keystores exist
@@ -127,6 +183,7 @@ jobs:
           APK_NAME: ${{ steps.apk_info.outputs.apk_name }}
           APK_SIZE: ${{ steps.apk_info.outputs.apk_size }}
           RELEASE_TAG: ${{ steps.apk_info.outputs.release_tag }}
+          GS_MODE: ${{ steps.google_services.outputs.mode }}
         shell: bash
         run: |
           DOWNLOAD_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/${APK_NAME}"
@@ -136,6 +193,17 @@ jobs:
             echo "- **Direct APK Download:** [${APK_NAME}](${DOWNLOAD_URL}) (${APK_SIZE})"
             echo "- **Release Page:** [View ${RELEASE_TAG}](${RELEASE_URL})"
             echo "- **Artifact Backup:** \`PocketMod-APK\`"
+            case "$GS_MODE" in
+              repo)
+                echo "- **Firebase AI Config:** Repository \`app/google-services.json\`"
+                ;;
+              secret)
+                echo "- **Firebase AI Config:** GitHub Secret \`GOOGLE_SERVICES_JSON\` (live Gemini AI enabled)"
+                ;;
+              placeholder)
+                echo "- **Firebase AI Config:** Placeholder fallback (all core tools work normally; add \`GOOGLE_SERVICES_JSON\` under **Settings → Secrets and variables → Actions** to enable live Gemini AI)"
+                ;;
+            esac
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Summarize error on failure
