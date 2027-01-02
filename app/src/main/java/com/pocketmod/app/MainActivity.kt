@@ -59,6 +59,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
+import androidx.lifecycle.ViewModelProvider
+import com.pocketmod.app.ai.AiAssistantScreen
+import com.pocketmod.app.ai.PocketModAiViewModel
+import com.pocketmod.app.ai.configureAppCheck
 import com.pocketmod.app.builder.AppBuilderCredentials
 import com.pocketmod.app.builder.AppTemplatePreset
 import com.pocketmod.app.builder.BuiltProjectResult
@@ -303,6 +307,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        configureAppCheck(this, intent)
+        val aiViewModel = ViewModelProvider(this)[PocketModAiViewModel::class.java]
         peakRefreshEnabled = AppSettingsManager.load(this).peakRefreshRate
         applyRefreshRatePreference(peakRefreshEnabled)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -350,6 +356,7 @@ class MainActivity : ComponentActivity() {
                     shizukuStatus = shizukuStatus,
                     targetRefreshHz = targetRefreshHz,
                     shellService = shellService,
+                    aiViewModel = aiViewModel,
                     onApplyRefreshRate = { enabled ->
                         peakRefreshEnabled = enabled
                         applyRefreshRatePreference(enabled)
@@ -513,6 +520,7 @@ fun PocketModApp(
     shizukuStatus: String,
     targetRefreshHz: Int,
     shellService: IModShellService?,
+    aiViewModel: PocketModAiViewModel,
     onApplyRefreshRate: (Boolean) -> Unit,
     onRequestShizuku: () -> Unit,
     onLoadAppsFast: () -> List<InstalledApp>,
@@ -1014,6 +1022,7 @@ fun PocketModApp(
                         }
                     },
                     onLaunchPkg = onLaunchPkg,
+                    aiViewModel = aiViewModel,
                     context = context
                 )
                 }
@@ -6958,35 +6967,48 @@ private fun ToolsHubScreen(
     onOpenGamePlaytime: (InstalledApp) -> Unit,
     onResetPackageUsage: (String, String) -> Unit,
     onLaunchPkg: (String) -> Unit,
+    aiViewModel: PocketModAiViewModel,
     context: ComponentActivity
 ) {
     var toolSubTab by remember { mutableIntStateOf(0) }
 
     Column(Modifier.fillMaxSize()) {
         var showToolsAppMaker by remember { mutableStateOf(false) }
-        Row(
+        LazyRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            FilterChip(
-                selected = toolSubTab == 0,
-                onClick = { toolSubTab = 0 },
-                label = { Text("Playtime Editor") }
-            )
-            FilterChip(
-                selected = toolSubTab == 1,
-                onClick = { toolSubTab = 1 },
-                label = { Text(">_ Shell & SQLite") }
-            )
-            Spacer(Modifier.weight(1f))
-            FilledTonalButton(
-                onClick = { showToolsAppMaker = true },
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-            ) {
-                Text("+ App Maker", style = MaterialTheme.typography.labelSmall)
+            item(key = "subtab_playtime") {
+                FilterChip(
+                    selected = toolSubTab == 0,
+                    onClick = { toolSubTab = 0 },
+                    label = { Text("Playtime Editor") }
+                )
+            }
+            item(key = "subtab_shell") {
+                FilterChip(
+                    selected = toolSubTab == 1,
+                    onClick = { toolSubTab = 1 },
+                    label = { Text(">_ Shell & SQLite") }
+                )
+            }
+            item(key = "subtab_gemini") {
+                FilterChip(
+                    selected = toolSubTab == 2,
+                    onClick = { toolSubTab = 2 },
+                    label = { Text("Gemini AI") }
+                )
+            }
+            item(key = "tools_app_maker") {
+                FilledTonalButton(
+                    onClick = { showToolsAppMaker = true },
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                ) {
+                    Text("+ App Maker", style = MaterialTheme.typography.labelSmall)
+                }
             }
         }
         if (showToolsAppMaker) {
@@ -7006,8 +7028,8 @@ private fun ToolsHubScreen(
             )
         }
 
-        if (toolSubTab == 0) {
-            PlaytimeScreen(
+        when (toolSubTab) {
+            0 -> PlaytimeScreen(
                 allApps = allApps,
                 debuggableApps = debuggableApps,
                 usageSnapshot = usageSnapshot,
@@ -7020,8 +7042,7 @@ private fun ToolsHubScreen(
                 onOpenGamePlaytime = onOpenGamePlaytime,
                 onResetPackageUsage = onResetPackageUsage
             )
-        } else {
-            ShellTerminalScreen(
+            1 -> ShellTerminalScreen(
                 allApps = allApps,
                 debuggableApps = debuggableApps,
                 selectedPkg = selectedPkg,
@@ -7041,6 +7062,10 @@ private fun ToolsHubScreen(
                 onRequestShizuku = onRequestShizuku,
                 onLaunchPkg = onLaunchPkg,
                 context = context
+            )
+            else -> AiAssistantScreen(
+                viewModel = aiViewModel,
+                activePkg = selectedPkg
             )
         }
     }
