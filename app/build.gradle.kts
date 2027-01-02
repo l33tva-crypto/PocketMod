@@ -1,4 +1,4 @@
-﻿plugins {
+plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -12,7 +12,7 @@ android {
         applicationId = "com.pocketmod.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 41
+        versionCode = 39
         versionName = "1.38"
     }
 
