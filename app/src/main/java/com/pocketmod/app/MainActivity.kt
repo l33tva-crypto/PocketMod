@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -95,6 +96,7 @@ import com.pocketmod.app.editor.UsageStatsParser
 import com.pocketmod.app.editor.ValueCategory
 import com.pocketmod.app.editor.ValueExplanation
 import com.pocketmod.app.patcher.ApkDebugPatcher
+import com.pocketmod.app.patcher.ApkExportHelper
 import com.pocketmod.app.patcher.ApkInspectionSummary
 import com.pocketmod.app.patcher.Arm64PatchPreset
 import com.pocketmod.app.patcher.BinaryPatcherEngine
@@ -1161,7 +1163,59 @@ fun PatcherScreen(
     var showModdedVault by remember { mutableStateOf(true) }
     var pairipWarningApp by remember { mutableStateOf<InstalledApp?>(null) }
     var isInstallingShizuku by remember { mutableStateOf(false) }
+    var isExportingApk by remember { mutableStateOf(false) }
+    var pendingExportApk by remember { mutableStateOf<Pair<File, String>?>(null) }
     val scope = rememberCoroutineScope()
+
+    val exportApkAsLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument(ApkExportHelper.APK_MIME_TYPE)
+    ) { destUri ->
+        val pending = pendingExportApk
+        pendingExportApk = null
+        if (destUri != null && pending != null) {
+            val (srcFile, fileName) = pending
+            isExportingApk = true
+            scope.launch {
+                val res = ApkExportHelper.exportApkToUri(context, srcFile, destUri)
+                isExportingApk = false
+                res.onSuccess { bytes ->
+                    val size = ApkExportHelper.formatFileSize(bytes)
+                    Toast.makeText(context, "Exported $fileName ($size)", Toast.LENGTH_SHORT).show()
+                }.onFailure { err ->
+                    Toast.makeText(context, "Export failed: ${err.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
+    val saveApkQuick: (File, String) -> Unit = { file, fileName ->
+        if (!isExportingApk) {
+            isExportingApk = true
+            scope.launch {
+                val res = ApkExportHelper.saveApkToDownloads(context, file, fileName)
+                isExportingApk = false
+                res.onSuccess { location ->
+                    patchingStatus = "Saved APK to $location"
+                    Toast.makeText(context, "Saved to $location", Toast.LENGTH_LONG).show()
+                }.onFailure { err ->
+                    Toast.makeText(context, "Save failed: ${err.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
+    val shareApkQuick: (File, String, String) -> Unit = { file, fileName, title ->
+        if (!isExportingApk) {
+            isExportingApk = true
+            scope.launch {
+                val res = ApkExportHelper.shareApk(context, file, fileName, title)
+                isExportingApk = false
+                res.onFailure { err ->
+                    Toast.makeText(context, "Share failed: ${err.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
 
     LaunchedEffect(readyApk, externalSignedApk, modStudioWorkingApk, apps.size) {
         savedModdedApks = BinaryPatcherEngine.listSavedModdedApks(context)
@@ -1560,7 +1614,7 @@ fun PatcherScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Signed APK Ready â€” ${extFile.name}",
+                            text = "Signed APK Ready — ${extFile.name}",
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -1580,7 +1634,7 @@ fun PatcherScreen(
                             color = if (sig.isVerified) Color(0xFF4ADE80) else Color(0xFFF87171)
                         )
                         Text(
-                            text = "Cert SHA-256: ${sig.sha256Fingerprint.take(35)}â€¦",
+                            text = "Cert SHA-256: ${sig.sha256Fingerprint.take(35)}…",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1616,6 +1670,45 @@ fun PatcherScreen(
                             Text("Standard Install")
                         }
                     }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        FilledTonalButton(
+                            enabled = !isExportingApk,
+                            onClick = { saveApkQuick(extFile, extFile.name) },
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .testTag("signed_apk_save_button")
+                        ) {
+                            Text("Save APK", maxLines = 1)
+                        }
+                        OutlinedButton(
+                            enabled = !isExportingApk,
+                            onClick = {
+                                val safeName = ApkExportHelper.sanitizeApkFileName(extFile.name)
+                                pendingExportApk = extFile to safeName
+                                exportApkAsLauncher.launch(safeName)
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .testTag("signed_apk_save_as_button")
+                        ) {
+                            Text("Save As…", maxLines = 1)
+                        }
+                        FilledTonalButton(
+                            enabled = !isExportingApk,
+                            onClick = { shareApkQuick(extFile, extFile.name, "Share ${extFile.name}") },
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .testTag("signed_apk_share_button")
+                        ) {
+                            Text("Share", maxLines = 1)
+                        }
+                    }
                 }
             }
         }
@@ -1623,7 +1716,7 @@ fun PatcherScreen(
         readyApk?.let { (app, file) ->
             Card(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Patched APK Ready â€” ${app.label}", fontWeight = FontWeight.Bold)
+                    Text("Patched APK Ready — ${app.label}", fontWeight = FontWeight.Bold)
                     readyApkSigReport?.let { sig ->
                         Text(
                             text = sig.summary,
@@ -1631,7 +1724,7 @@ fun PatcherScreen(
                             color = if (sig.isVerified) Color(0xFF4ADE80) else Color(0xFFF87171)
                         )
                         Text(
-                            text = "Cert SHA-256: ${sig.sha256Fingerprint.take(35)}â€¦",
+                            text = "Cert SHA-256: ${sig.sha256Fingerprint.take(35)}…",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1713,6 +1806,46 @@ fun PatcherScreen(
                         }
                     }
 
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        FilledTonalButton(
+                            enabled = !isExportingApk,
+                            onClick = { saveApkQuick(file, file.name) },
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .testTag("patched_apk_save_button")
+                        ) {
+                            Text("Save APK", maxLines = 1)
+                        }
+                        OutlinedButton(
+                            enabled = !isExportingApk,
+                            onClick = {
+                                val safeName = ApkExportHelper.sanitizeApkFileName(file.name)
+                                pendingExportApk = file to safeName
+                                exportApkAsLauncher.launch(safeName)
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .testTag("patched_apk_save_as_button")
+                        ) {
+                            Text("Save As…", maxLines = 1)
+                        }
+                        FilledTonalButton(
+                            enabled = !isExportingApk,
+                            onClick = { shareApkQuick(file, file.name, "Share ${app.label} APK") },
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .testTag("patched_apk_share_button")
+                        ) {
+                            Text("Share", maxLines = 1)
+                        }
+                    }
+
                     Text(
                         if (shellService != null) {
                             "Sets installer package to com.android.vending (fixes installer-only checks; full Pairip signature checks still require the original Play signature)."
@@ -1751,13 +1884,13 @@ fun PatcherScreen(
                     ) {
                         Column(Modifier.weight(1f).padding(end = 6.dp)) {
                             Text(
-                                text = "Patched & Modded APKs (${savedModdedApks.size} â€¢ $totalVaultMb)",
+                                text = "Patched & Modded APKs (${savedModdedApks.size} • $totalVaultMb)",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFFFF8EC2)
                             )
                             Text(
-                                text = "Taking up $totalVaultMb of cache space â€” delete any APK below to free storage.",
+                                text = "Taking up $totalVaultMb of cache space — save, share, or delete below.",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = Color(0xFFFCE7F3)
                             )
@@ -1777,7 +1910,7 @@ fun PatcherScreen(
                                 Text("Delete All", color = Color(0xFFFF85A1), style = MaterialTheme.typography.labelSmall)
                             }
                             Text(
-                                text = if (showModdedVault) "â–¼" else "â–¶",
+                                text = if (showModdedVault) "▼" else "▶",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = Color(0xFFFF8EC2)
                             )
@@ -1812,7 +1945,7 @@ fun PatcherScreen(
                                                 overflow = TextOverflow.Ellipsis
                                             )
                                             Text(
-                                                text = "${artifact.fileName} â€¢ $sizeMb",
+                                                text = "${artifact.fileName} • $sizeMb",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = Color(0xFF94A3B8),
                                                 maxLines = 1,
@@ -1828,9 +1961,9 @@ fun PatcherScreen(
 
                                     Text(
                                         text = if (installedOrig != null) {
-                                            "Original app is currently installed â€” tap '1. Uninstall Original' before installing."
+                                            "Original app is installed — uninstall it before installing this APK."
                                         } else {
-                                            "Original app not installed â€” ready to install now."
+                                            "Original app not installed — ready to install now."
                                         },
                                         style = MaterialTheme.typography.labelSmall,
                                         color = if (installedOrig != null) Color(0xFFFBBF24) else Color(0xFF4ADE80)
@@ -1928,6 +2061,55 @@ fun PatcherScreen(
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis
                                             )
+                                        }
+                                    }
+
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        FilledTonalButton(
+                                            enabled = !isExportingApk,
+                                            onClick = { saveApkQuick(artifact.file, artifact.fileName) },
+                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .heightIn(min = 48.dp)
+                                                .testTag("vault_export_apk_btn")
+                                        ) {
+                                            Text("Save APK", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                                        }
+                                        OutlinedButton(
+                                            enabled = !isExportingApk,
+                                            onClick = {
+                                                val safeName = ApkExportHelper.sanitizeApkFileName(artifact.fileName)
+                                                pendingExportApk = artifact.file to safeName
+                                                exportApkAsLauncher.launch(safeName)
+                                            },
+                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .heightIn(min = 48.dp)
+                                                .testTag("vault_export_as_apk_btn")
+                                        ) {
+                                            Text("Save As…", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                                        }
+                                        FilledTonalButton(
+                                            enabled = !isExportingApk,
+                                            onClick = {
+                                                shareApkQuick(
+                                                    artifact.file,
+                                                    artifact.fileName,
+                                                    "Share ${artifact.appLabel} APK"
+                                                )
+                                            },
+                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .heightIn(min = 48.dp)
+                                                .testTag("vault_share_apk_btn")
+                                        ) {
+                                            Text("Share", style = MaterialTheme.typography.labelSmall, maxLines = 1)
                                         }
                                     }
                                 }
@@ -5257,6 +5439,32 @@ private fun SettingsDialog(
     val backups = remember(selectedApp) {
         selectedApp?.let { SaveValueEngine.listBackups(context, it.packageName) }.orEmpty()
     }
+    val ownApkInfo = remember(context) { ApkExportHelper.getOwnBuiltApkInfo(context) }
+    val scope = rememberCoroutineScope()
+    var isExportingOwnApk by remember { mutableStateOf(false) }
+    var exportStatus by remember { mutableStateOf<String?>(null) }
+
+    val saveOwnApkAsLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument(ApkExportHelper.APK_MIME_TYPE)
+    ) { destUri ->
+        val info = ownApkInfo ?: return@rememberLauncherForActivityResult
+        if (destUri != null) {
+            isExportingOwnApk = true
+            exportStatus = "Exporting ${info.suggestedFileName}…"
+            scope.launch {
+                val res = ApkExportHelper.exportApkToUri(context, info.file, destUri)
+                isExportingOwnApk = false
+                res.onSuccess { bytes ->
+                    val sizeText = ApkExportHelper.formatFileSize(bytes)
+                    exportStatus = "Exported ${info.suggestedFileName} ($sizeText)"
+                    Toast.makeText(context, "APK exported ($sizeText)", Toast.LENGTH_SHORT).show()
+                }.onFailure { err ->
+                    exportStatus = "Export failed: ${err.message}"
+                    Toast.makeText(context, "Export failed: ${err.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -5277,6 +5485,148 @@ private fun SettingsDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "Export & Share This App (APK)",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        if (ownApkInfo != null) {
+                            Text(
+                                text = "${ownApkInfo.appLabel} v${ownApkInfo.versionName} • Build ${ownApkInfo.versionCode} • ${ApkExportHelper.formatFileSize(ownApkInfo.sizeBytes)}",
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = ownApkInfo.suggestedFileName,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            if (ownApkInfo.hasSplitApks) {
+                                Text(
+                                    text = "Note: split APK install detected — exporting base APK only.",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color(0xFFFBBF24)
+                                )
+                            }
+                            if (isExportingOwnApk) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    CircularProgressIndicator(
+                                        strokeWidth = 2.dp,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Text(
+                                        text = exportStatus ?: "Working…",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            } else if (exportStatus != null) {
+                                Text(
+                                    text = exportStatus.orEmpty(),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                            Button(
+                                enabled = !isExportingOwnApk,
+                                onClick = {
+                                    isExportingOwnApk = true
+                                    exportStatus = "Saving to Downloads/PocketMod…"
+                                    scope.launch {
+                                        val res = ApkExportHelper.saveApkToDownloads(
+                                            context,
+                                            ownApkInfo.file,
+                                            ownApkInfo.suggestedFileName
+                                        )
+                                        isExportingOwnApk = false
+                                        res.onSuccess { location ->
+                                            exportStatus = "Saved to $location"
+                                            Toast.makeText(context, "Saved to $location", Toast.LENGTH_LONG).show()
+                                        }.onFailure { err ->
+                                            exportStatus = "Save failed: ${err.message}"
+                                            Toast.makeText(context, "Save failed: ${err.message}", Toast.LENGTH_LONG).show()
+                                        }
+                                    }
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 48.dp)
+                                    .testTag("settings_export_downloads_btn")
+                            ) {
+                                Text("Save APK to Downloads")
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                OutlinedButton(
+                                    enabled = !isExportingOwnApk,
+                                    onClick = { saveOwnApkAsLauncher.launch(ownApkInfo.suggestedFileName) },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 48.dp)
+                                        .testTag("settings_export_save_as_btn")
+                                ) {
+                                    Text("Save As…", maxLines = 1)
+                                }
+                                FilledTonalButton(
+                                    enabled = !isExportingOwnApk,
+                                    onClick = {
+                                        isExportingOwnApk = true
+                                        exportStatus = "Preparing APK to share…"
+                                        scope.launch {
+                                            val res = ApkExportHelper.shareApk(
+                                                context,
+                                                ownApkInfo.file,
+                                                ownApkInfo.suggestedFileName,
+                                                "Share ${ownApkInfo.appLabel} APK"
+                                            )
+                                            isExportingOwnApk = false
+                                            res.onSuccess {
+                                                exportStatus = "Share sheet opened"
+                                            }.onFailure { err ->
+                                                exportStatus = "Share failed: ${err.message}"
+                                                Toast.makeText(context, "Share failed: ${err.message}", Toast.LENGTH_LONG).show()
+                                            }
+                                        }
+                                    },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 48.dp)
+                                        .testTag("settings_share_apk_btn")
+                                ) {
+                                    Text("Share APK", maxLines = 1)
+                                }
+                            }
+                        } else {
+                            Text(
+                                text = "Could not locate the installed APK file in app storage.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    }
+                }
+
+                HorizontalDivider()
+
                 Text(
                     text = "App Icon Style",
                     style = MaterialTheme.typography.titleSmall,
