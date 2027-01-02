@@ -42,11 +42,16 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
+private data class QuickPrompt(
+    val shortLabel: String,
+    val fullPrompt: String
+)
+
 private val QUICK_PROMPTS = listOf(
-    "How do I find coin values in SharedPreferences?",
-    "Explain why Pairip blocks APK patching",
-    "Give me a SQLite query to inspect tables",
-    "How do I decode Base64 save strings?"
+    QuickPrompt("Find coins", "How do I find coin values in SharedPreferences?"),
+    QuickPrompt("Pairip help", "Explain why Pairip blocks APK patching"),
+    QuickPrompt("SQLite tables", "Give me a SQLite query to inspect tables"),
+    QuickPrompt("Decode Base64", "How do I decode Base64 save strings?")
 )
 
 @Composable
@@ -74,11 +79,11 @@ fun AiAssistantScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Surface(
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(16.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             modifier = Modifier.fillMaxWidth()
@@ -86,7 +91,7 @@ fun AiAssistantScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
@@ -172,10 +177,10 @@ fun AiAssistantScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             contentPadding = PaddingValues(horizontal = 4.dp)
                         ) {
-                            items(QUICK_PROMPTS, key = { it }) { prompt ->
+                            items(QUICK_PROMPTS, key = { it.shortLabel }) { prompt ->
                                 AssistChip(
-                                    onClick = { viewModel.sendMessage(prompt, contextNote) },
-                                    label = { Text(prompt, style = MaterialTheme.typography.labelMedium) },
+                                    onClick = { viewModel.sendMessage(prompt.fullPrompt, contextNote) },
+                                    label = { Text(prompt.shortLabel, style = MaterialTheme.typography.labelMedium) },
                                     modifier = Modifier
                                         .heightIn(min = 48.dp)
                                         .testTag("ai_quick_prompt_chip")
@@ -233,13 +238,13 @@ fun AiAssistantScreen(
 
         if (messages.isNotEmpty() && !isBusy) {
             LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                items(QUICK_PROMPTS, key = { "bar_$it" }) { prompt ->
+                items(QUICK_PROMPTS, key = { "bar_${it.shortLabel}" }) { prompt ->
                     AssistChip(
-                        onClick = { viewModel.sendMessage(prompt, contextNote) },
-                        label = { Text(prompt, style = MaterialTheme.typography.labelSmall) },
+                        onClick = { viewModel.sendMessage(prompt.fullPrompt, contextNote) },
+                        label = { Text(prompt.shortLabel, style = MaterialTheme.typography.labelMedium) },
                         modifier = Modifier.heightIn(min = 48.dp)
                     )
                 }
@@ -319,7 +324,7 @@ private fun ChatBubble(
                     } else {
                         MaterialTheme.colorScheme.onSurface
                     },
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)
                 )
             }
         }

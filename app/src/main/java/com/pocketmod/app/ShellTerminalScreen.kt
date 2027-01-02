@@ -363,27 +363,30 @@ fun ShellTerminalScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         // 1. Shizuku status + quick Target App actions
         Card(Modifier.fillMaxWidth()) {
             Row(
-                Modifier.padding(10.dp).fillMaxWidth(),
+                Modifier.padding(14.dp).fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(Modifier.weight(1f)) {
+                Column(Modifier.weight(1f).padding(end = 8.dp)) {
                     Text(
                         text = if (shellService != null) "aShell Ready (UID 2000)" else shizukuStatus,
                         fontWeight = FontWeight.SemiBold,
-                        style = MaterialTheme.typography.bodyMedium
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
+                    Spacer(Modifier.height(2.dp))
                     Text(
                         text = if (selectedApp != null) {
-                            "Target: ${selectedApp.label} (${selectedApp.packageName})"
+                            selectedApp.label
                         } else {
-                            "No target app selected — runs raw ADB shell commands"
+                            "No target app selected"
                         },
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -392,19 +395,22 @@ fun ShellTerminalScreen(
                     )
                 }
                 if (shellService == null) {
-                    Button(onClick = onRequestShizuku) { Text("Connect") }
+                    Button(
+                        onClick = onRequestShizuku,
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    ) { Text("Connect") }
                 } else {
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         TextButton(
                             onClick = { showHelpDialog = true },
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                            modifier = Modifier.heightIn(min = 48.dp)
                         ) {
                             Text("Guide")
                         }
                         if (activePkg.isNotEmpty()) {
                             FilledTonalButton(
                                 onClick = { onLaunchPkg(activePkg) },
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                                modifier = Modifier.heightIn(min = 48.dp)
                             ) {
                                 Text("Launch", style = MaterialTheme.typography.labelMedium)
                             }
@@ -416,13 +422,14 @@ fun ShellTerminalScreen(
 
         // 2. Target App Selector chips (debuggable games + "Any App..." picker)
         LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             item(key = "pick_any_app") {
                 AssistChip(
                     onClick = { showAppPickerDialog = true },
-                    label = { Text("Pick App...") }
+                    label = { Text("Pick App") },
+                    modifier = Modifier.heightIn(min = 48.dp)
                 )
             }
             items(debuggableApps, key = { it.packageName }) { app ->
@@ -435,47 +442,55 @@ fun ShellTerminalScreen(
         }
 
         // 3. Mode Toggle (Raw Shell UID 2000 vs Inside App run-as) + Value/Keyword finder box
-        Row(
+        LazyRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            FilterChip(
-                selected = !runInsideApp,
-                onClick = { onRunInsideAppChanged(false) },
-                label = { Text("Shell (UID 2000)") }
-            )
-            FilterChip(
-                selected = runInsideApp,
-                enabled = canRunAs,
-                onClick = { if (canRunAs) onRunInsideAppChanged(true) },
-                label = {
-                    Text(
-                        if (canRunAs) "Inside App (run-as)" else "run-as (needs patch)"
+            item(key = "mode_shell") {
+                FilterChip(
+                    selected = !runInsideApp,
+                    onClick = { onRunInsideAppChanged(false) },
+                    label = { Text("Shell") },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                )
+            }
+            item(key = "mode_run_as") {
+                FilterChip(
+                    selected = runInsideApp,
+                    enabled = canRunAs,
+                    onClick = { if (canRunAs) onRunInsideAppChanged(true) },
+                    label = {
+                        Text(if (canRunAs) "Inside App" else "run-as (locked)")
+                    },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                )
+            }
+            if (activePkg.isNotEmpty() && shellService != null) {
+                item(key = "force_stop") {
+                    AssistChip(
+                        onClick = {
+                            executeCommand("am force-stop $activePkg && echo 'Force-stopped $activePkg'", false)
+                        },
+                        label = { Text("Force Stop") },
+                        modifier = Modifier.heightIn(min = 48.dp)
                     )
                 }
-            )
-            if (activePkg.isNotEmpty() && shellService != null) {
-                AssistChip(
-                    onClick = {
-                        executeCommand("am force-stop $activePkg && echo 'Force-stopped $activePkg'", false)
-                    },
-                    label = { Text("Force Stop") }
-                )
             }
         }
 
         OutlinedTextField(
             value = searchTerm,
             onValueChange = onSearchTermChanged,
-            label = { Text("Value or keyword to find (e.g. 4200, score, coins, level)") },
+            label = { Text("Find value or keyword") },
+            placeholder = { Text("e.g. 4200, coins, level") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
 
         // 4. 1-Tap aShell Presets row
         LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             items(presets, key = { it.id }) { preset ->
@@ -491,7 +506,8 @@ fun ShellTerminalScreen(
                             Toast.makeText(context, "Template loaded — edit NEW_VALUE / FILE then tap Run", Toast.LENGTH_SHORT).show()
                         }
                     },
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
                 ) {
                     Text(preset.label, style = MaterialTheme.typography.labelMedium)
                 }
@@ -505,12 +521,13 @@ fun ShellTerminalScreen(
             label = {
                 Text(
                     if (runInsideApp && activePkg.isNotEmpty()) {
-                        "Command inside $activePkg (e.g. grep -rni \"1250\" .)"
+                        "Command inside app"
                     } else {
-                        "Shell command (e.g. run-as <pkg> ls -la shared_prefs)"
+                        "Shell command"
                     }
                 )
             },
+            placeholder = { Text("e.g. run-as <pkg> ls shared_prefs") },
             minLines = 2,
             maxLines = 4,
             textStyle = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.sp),
@@ -519,13 +536,14 @@ fun ShellTerminalScreen(
 
         // 6. Run / Stop + Clipboard + History toolbar
         LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             item(key = "run_or_stop") {
                 if (isRunning) {
                     Button(
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB91C1C)),
+                        modifier = Modifier.heightIn(min = 48.dp),
                         onClick = {
                             scope.launch(Dispatchers.IO) {
                                 runCatching { shellService?.cancelActiveShell() }
@@ -537,6 +555,7 @@ fun ShellTerminalScreen(
                 } else {
                     Button(
                         enabled = shellService != null && command.isNotBlank(),
+                        modifier = Modifier.heightIn(min = 48.dp),
                         onClick = { executeCommand(command, runInsideApp) }
                     ) {
                         Text("Run")
@@ -554,28 +573,32 @@ fun ShellTerminalScreen(
                             Toast.makeText(context, "Clipboard is empty", Toast.LENGTH_SHORT).show()
                         }
                     },
-                    label = { Text("Paste") }
+                    label = { Text("Paste") },
+                    modifier = Modifier.heightIn(min = 48.dp)
                 )
             }
             item(key = "copy_cmd") {
                 AssistChip(
                     enabled = command.isNotBlank(),
                     onClick = { shellCopyText(context, "Shell Command", command, "Copied command") },
-                    label = { Text("Copy Cmd") }
+                    label = { Text("Copy Cmd") },
+                    modifier = Modifier.heightIn(min = 48.dp)
                 )
             }
             item(key = "copy_out") {
                 AssistChip(
                     enabled = displayedOutput.isNotBlank(),
                     onClick = { shellCopyText(context, "Shell Output", displayedOutput, "Copied output") },
-                    label = { Text("Copy Out") }
+                    label = { Text("Copy Out") },
+                    modifier = Modifier.heightIn(min = 48.dp)
                 )
             }
             item(key = "history_btn") {
                 AssistChip(
                     enabled = history.isNotEmpty(),
                     onClick = { showHistoryDialog = true },
-                    label = { Text("History (${history.size})") }
+                    label = { Text("History (${history.size})") },
+                    modifier = Modifier.heightIn(min = 48.dp)
                 )
             }
             item(key = "clear_out") {
@@ -585,7 +608,8 @@ fun ShellTerminalScreen(
                         outputFilter = ""
                         onMetaChanged(ShellRunMeta())
                     },
-                    label = { Text("Clear") }
+                    label = { Text("Clear") },
+                    modifier = Modifier.heightIn(min = 48.dp)
                 )
             }
         }

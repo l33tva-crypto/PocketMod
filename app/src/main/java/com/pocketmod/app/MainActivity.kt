@@ -23,6 +23,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -304,7 +305,7 @@ class MainActivity : ComponentActivity() {
 
     private val binderDeadListener = Shizuku.OnBinderDeadListener {
         shellService = null
-        shizukuStatus = "Shizuku stopped â€” restart Shizuku"
+        shizukuStatus = "Shizuku stopped — restart Shizuku"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -435,7 +436,7 @@ class MainActivity : ComponentActivity() {
 
     private fun checkAndBindShizuku() {
         if (!Shizuku.pingBinder()) {
-            shizukuStatus = "Shizuku not running â€” start it first"
+            shizukuStatus = "Shizuku not running — start it first"
             return
         }
         if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) {
@@ -919,7 +920,7 @@ fun PocketModApp(
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = PocketModWorkManager.activeTaskDetail ?: "Working in background â€” safe to switch apps",
+                                text = PocketModWorkManager.activeTaskDetail ?: "Working in background — safe to switch apps",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = Color(0xFFFCE7F3),
                                 maxLines = 1,
@@ -1049,7 +1050,7 @@ fun PocketModApp(
                         updateSettings(settings.copy(iconStyle = style))
                         Toast.makeText(
                             context,
-                            "Switched icon to ${style.label} (launcher refreshes in 1â€“2s)",
+                            "Switched icon to ${style.label} (launcher refreshes in 1–2s)",
                             Toast.LENGTH_LONG
                         ).show()
                     }
@@ -1329,9 +1330,9 @@ fun PatcherScreen(
                     }
                     withContext(Dispatchers.Main) {
                         externalSignedApk = outFile
-                        patchingStatus = "Signed ${outFile.name} (v1 + v2 + v3) â€” ready to install below."
+                        patchingStatus = "Signed ${outFile.name} (v1 + v2 + v3) — ready to install below."
                     }
-                    "Signed ${outFile.name} â€” tap to install"
+                    "Signed ${outFile.name} — tap to install"
                 } catch (err: Throwable) {
                     val errMsg = "Sign failed: ${err.message}"
                     withContext(Dispatchers.Main) {
@@ -1363,9 +1364,9 @@ fun PatcherScreen(
                 }
                 withContext(Dispatchers.Main) {
                     readyApk = app to outFile
-                    patchingStatus = "Patched ${app.label} â€” ready to install below."
+                    patchingStatus = "Patched ${app.label} — ready to install below."
                 }
-                "Patched ${app.label} â€” tap to install"
+                "Patched ${app.label} — tap to install"
             } catch (err: Throwable) {
                 val errMsg = "Error: ${err.message}"
                 withContext(Dispatchers.Main) {
@@ -1552,7 +1553,7 @@ fun PatcherScreen(
 
                 if (showApkGuide) {
                     Text(
-                        text = "â€¢ Create App: Build your own custom Android app right inside PocketMod (offline templates or your own Gemini API key + 1-tap GitHub cloud APK build).\nâ€¢ Quick Patch: Makes an installed game editable in Save Editor.\nâ€¢ Download / Import: Fetch or open an APK/XAPK in Mod Studio.",
+                        text = "• Create App: Build your own custom Android app right inside PocketMod (offline templates or your own Gemini API key + 1-tap GitHub cloud APK build).\n• Quick Patch: Makes an installed game editable in Save Editor.\n• Download / Import: Fetch or open an APK/XAPK in Mod Studio.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -2164,7 +2165,7 @@ fun PatcherScreen(
                                 Triple(
                                     "ready",
                                     "Ready to Patch (${readyToPatch.size})",
-                                    "No Google Play Pairip protection detected â€” tap Patch to enable save editing."
+                                    "No Google Play Pairip protection detected — tap Patch to enable save editing."
                                 ) to readyToPatch
                             )
                         }
@@ -2173,7 +2174,7 @@ fun PatcherScreen(
                                 Triple(
                                     "debuggable",
                                     "Already Debuggable (${alreadyDebug.size})",
-                                    "Ready for save editing â€” open Tab 2 (Saves) and tap these games to edit values."
+                                    "Ready for save editing — open Tab 2 (Saves) and tap these games to edit values."
                                 ) to alreadyDebug
                             )
                         }
@@ -2182,7 +2183,7 @@ fun PatcherScreen(
                                 Triple(
                                     "pairip",
                                     "Pairip Protected (${protectedApps.size})",
-                                    "Google Play Pairip detected â€” re-signing usually triggers 'Get this app from Play'."
+                                    "Google Play Pairip detected — re-signing usually triggers 'Get this app from Play'."
                                 ) to protectedApps
                             )
                         }
@@ -2191,10 +2192,11 @@ fun PatcherScreen(
             }
 
             LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = 100.dp),
+                columns = GridCells.Adaptive(minSize = 104.dp),
                 modifier = Modifier.fillMaxSize(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                contentPadding = PaddingValues(vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 if (groupMode == PatcherGroupMode.ALL) {
                     items(
@@ -2249,7 +2251,7 @@ fun PatcherScreen(
                                         )
                                     }
                                     Text(
-                                        text = if (isCollapsed) "â–¶ Show" else "â–¼ Hide",
+                                        text = if (isCollapsed) "▶ Show" else "▼ Hide",
                                         style = MaterialTheme.typography.labelMedium,
                                         color = Color(0xFFFF7EB6)
                                     )
@@ -2438,7 +2440,7 @@ fun PatcherScreen(
                     if (report.findings.isNotEmpty()) {
                         InfoSectionBox(
                             title = "Detected markers",
-                            body = report.findings.joinToString("\n") { "â€¢ $it" }
+                            body = report.findings.joinToString("\n") { "• $it" }
                         )
                     }
                     Text(
@@ -2472,80 +2474,127 @@ private fun AppListCard(
     onModStudioClick: () -> Unit,
     onUninstallClick: () -> Unit
 ) {
-    Card(Modifier.fillMaxWidth()) {
-        Row(
-            Modifier.padding(12.dp).fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+    var expanded by remember(app.packageName) { mutableStateOf(false) }
+
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .animateContentSize()
+            .clickable { expanded = !expanded }
+            .testTag("app_list_card")
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Column(Modifier.weight(1f)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = app.label,
+                        style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
+                        overflow = TextOverflow.Ellipsis
                     )
-                    if (app.protection.hasPairip) {
-                        BadgePill(
-                            text = app.protection.level.badgeLabel,
-                            containerColor = protectionBadgeColor(app.protection.level),
-                            contentColor = Color.White
+                    Spacer(Modifier.height(4.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        if (app.protection.hasPairip) {
+                            BadgePill(
+                                text = app.protection.level.badgeLabel,
+                                containerColor = protectionBadgeColor(app.protection.level),
+                                contentColor = Color.White
+                            )
+                        } else if (app.isDebuggable) {
+                            BadgePill(
+                                text = "DEBUG",
+                                containerColor = Color(0xFF166534),
+                                contentColor = Color.White
+                            )
+                        } else if (app.isGame) {
+                            BadgePill(
+                                text = "GAME",
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        }
+                        Text(
+                            text = if (expanded) "▼ Details" else "▶ Details",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
-                Text(
-                    text = app.packageName,
-                    style = MaterialTheme.typography.bodySmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = buildString {
-                        if (app.isGame) append("GAME â€¢ ")
-                        append(if (app.isSplit) "SPLIT APK" else "SINGLE APK")
-                        if (app.isDebuggable) append(" â€¢ DEBUGGABLE")
-                    },
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                if (app.protection.hasPairip) {
+                Button(
+                    onClick = onPatchClick,
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("app_card_patch_btn"),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                ) {
+                    Text("Patch", maxLines = 1)
+                }
+            }
+
+            if (expanded) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        text = app.protection.summary,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color(0xFFFFB74D),
+                        text = app.packageName,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
+                    Text(
+                        text = buildString {
+                            append(if (app.isGame) "Game • " else "App • ")
+                            append(if (app.isSplit) "Split APK" else "Single APK")
+                            if (app.isDebuggable) append(" • Debuggable")
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    if (app.protection.hasPairip) {
+                        Text(
+                            text = app.protection.summary,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color(0xFFFFB74D)
+                        )
+                    }
                 }
-            }
-            Spacer(Modifier.width(8.dp))
-            Column(
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Button(
-                    onClick = onPatchClick,
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text("Patch")
-                }
-                FilledTonalButton(
-                    onClick = onModStudioClick,
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp)
-                ) {
-                    Text("Mod Studio", style = MaterialTheme.typography.labelSmall)
-                }
-                OutlinedButton(
-                    onClick = onUninstallClick,
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFF87171))
-                ) {
-                    Text("Uninstall", style = MaterialTheme.typography.labelSmall)
+                    FilledTonalButton(
+                        onClick = onModStudioClick,
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                            .testTag("app_card_mod_studio_btn")
+                    ) {
+                        Text("Mod Studio", maxLines = 1)
+                    }
+                    OutlinedButton(
+                        onClick = onUninstallClick,
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                            .testTag("app_card_uninstall_btn")
+                    ) {
+                        Text("Uninstall", maxLines = 1)
+                    }
                 }
             }
         }
@@ -2663,9 +2712,9 @@ private fun AppActionSubmenuDialog(
             ) {
                 Text(
                     text = buildString {
-                        if (app.isGame) append("Game â€¢ ")
+                        if (app.isGame) append("Game • ")
                         append(if (app.isSplit) "Split APK Bundle" else "Single APK")
-                        if (app.isDebuggable) append(" â€¢ Already Debuggable")
+                        if (app.isDebuggable) append(" • Already Debuggable")
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary
@@ -2920,7 +2969,7 @@ fun SaveEditorScreen(
                                 SaveEntryGroup(
                                     id = "ser_$pat",
                                     title = "Series: $pat",
-                                    description = "Similar numbered keys (${list.size} items) â€” ${firstExp.shortSummary}",
+                                    description = "Similar numbered keys (${list.size} items) — ${firstExp.shortSummary}",
                                     badgeColor = categoryBadgeColor(firstExp.category.isGameplay),
                                     items = list
                                 )
@@ -2949,7 +2998,7 @@ fun SaveEditorScreen(
                             SaveEntryGroup(
                                 id = "file_$relPath",
                                 title = shortFile,
-                                description = "Path: $relPath â€¢ $gameplayInFile gameplay key(s) out of ${list.size} total.",
+                                description = "Path: $relPath • $gameplayInFile gameplay key(s) out of ${list.size} total.",
                                 badgeColor = Color(0xFFDB2777),
                                 items = list
                             )
@@ -3198,9 +3247,10 @@ fun SaveEditorScreen(
             )
             OutlinedButton(
                 onClick = { onClearSelectedApp() },
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                modifier = Modifier.heightIn(min = 48.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
             ) {
-                Text("â† All Apps", style = MaterialTheme.typography.labelSmall)
+                Text("← All Apps", style = MaterialTheme.typography.labelSmall)
             }
             FilledTonalButton(
                 enabled = !isScanning,
@@ -3208,7 +3258,8 @@ fun SaveEditorScreen(
                     SaveValueEngine.invalidateScanCache(context, selectedAppObj.packageName)
                     onScanApp(selectedAppObj)
                 },
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                modifier = Modifier.heightIn(min = 48.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
             ) {
                 Text(if (isScanning) "Scanning..." else "Rescan", style = MaterialTheme.typography.labelSmall)
             }
@@ -3244,9 +3295,9 @@ fun SaveEditorScreen(
                             )
                             Text(
                                 text = if (liveAutoModPlan.totalCount > 0) {
-                                    "Auto-detected ${liveAutoModPlan.coinsCount} Coins â€¢ ${liveAutoModPlan.levelCount} Level â€¢ ${liveAutoModPlan.xpCount} XP key(s)"
+                                    "Auto-detected ${liveAutoModPlan.coinsCount} Coins • ${liveAutoModPlan.levelCount} Level • ${liveAutoModPlan.xpCount} XP key(s)"
                                 } else {
-                                    "No Coins/Level/XP keys in XML/JSON â€” open Auto-Mod to customize or check >_ Shell"
+                                    "No Coins/Level/XP keys in XML/JSON — open Auto-Mod to customize or check >_ Shell"
                                 },
                                 style = MaterialTheme.typography.labelSmall,
                                 color = Color(0xFFCBD5E1)
@@ -3500,7 +3551,8 @@ fun SaveEditorScreen(
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            contentPadding = PaddingValues(vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             if (groupMode == SaveGroupMode.FLAT) {
                 items(
@@ -3545,7 +3597,7 @@ fun SaveEditorScreen(
                                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
                                         Text(
-                                            text = if (isCollapsed) "â–¶" else "â–¼",
+                                            text = if (isCollapsed) "▶" else "▼",
                                             style = MaterialTheme.typography.labelMedium,
                                             color = Color(0xFFFF7EB6)
                                         )
@@ -3752,7 +3804,7 @@ fun SaveEditorScreen(
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Text(
-                                    text = "${uf.reason} â€¢ ${uf.sizeBytes} bytes",
+                                    text = "${uf.reason} • ${uf.sizeBytes} bytes",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -3830,76 +3882,133 @@ private fun SaveEntryCard(
 ) {
     val entry = item.entry
     val exp = item.explanation
+    var expanded by remember(entry.relativePath, entry.keyPath) { mutableStateOf(false) }
+
+    val shortTitle = remember(exp.displayKey) {
+        SaveValueExplainer.summarizeKeyTitle(exp.displayKey)
+    }
+    val valuePreview = remember(entry.value, entry.valueType) {
+        SaveValueExplainer.summarizeValuePreview(entry.value, entry.valueType)
+    }
+    val fileName = remember(entry.relativePath) {
+        SaveValueExplainer.shortFileName(entry.relativePath)
+    }
+
     Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .animateContentSize()
+            .clickable { expanded = !expanded }
+            .testTag("save_entry_card")
     ) {
-        Column(Modifier.padding(12.dp)) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = exp.displayKey,
+                    text = shortTitle,
+                    style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
-                Spacer(Modifier.width(8.dp))
                 BadgePill(
                     text = exp.category.label,
                     containerColor = categoryBadgeColor(exp.category.isGameplay),
                     contentColor = Color.White
                 )
+                Text(
+                    text = if (expanded) "▼" else "▶",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
 
-            Spacer(Modifier.height(4.dp))
-
             Row(
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = "${entry.value}  (${entry.valueType})",
+                    text = valuePreview,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.primary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false)
                 )
-                BadgePill(
-                    text = exp.risk.label,
-                    containerColor = riskBadgeColor(exp.risk),
-                    contentColor = Color.White
+                Text(
+                    text = "(${entry.valueType})",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                if (exp.seriesCount >= 2) {
-                    BadgePill(
-                        text = "Series Ã—${exp.seriesCount}",
-                        containerColor = Color(0xFF3E4C66),
-                        contentColor = Color.White
-                    )
-                }
             }
 
-            Spacer(Modifier.height(4.dp))
-
-            Text(
-                text = exp.shortSummary,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis
-            )
-
-            Spacer(Modifier.height(2.dp))
-
-            Text(
-                text = entry.relativePath,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.outline,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            if (expanded) {
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+                    modifier = Modifier.padding(vertical = 2.dp)
+                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    BadgePill(
+                        text = exp.risk.label,
+                        containerColor = riskBadgeColor(exp.risk),
+                        contentColor = Color.White
+                    )
+                    if (exp.seriesCount >= 2) {
+                        BadgePill(
+                            text = "Series ×${exp.seriesCount}",
+                            containerColor = Color(0xFF3E4C66),
+                            contentColor = Color.White
+                        )
+                    }
+                    Text(
+                        text = fileName,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.outline,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                if (exp.displayKey != shortTitle) {
+                    Text(
+                        text = "Key: ${exp.displayKey}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Text(
+                    text = exp.shortSummary,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(2.dp))
+                FilledTonalButton(
+                    onClick = onClick,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .testTag("save_entry_edit_btn")
+                ) {
+                    Text("Edit Full Value")
+                }
+            }
         }
     }
 }
@@ -3980,7 +4089,7 @@ private fun EditSaveValueDialog(
                     )
                     if (exp.seriesCount >= 2) {
                         BadgePill(
-                            text = "Series Ã—${exp.seriesCount}",
+                            text = "Series ×${exp.seriesCount}",
                             containerColor = Color(0xFF3E4C66),
                             contentColor = Color.White
                         )
@@ -4300,7 +4409,7 @@ private fun EditSaveValueDialog(
                                             .padding(top = 6.dp)
                                     ) {
                                         Text(
-                                            text = "${ch.displayKey}: ${ch.currentValue} â†’ ${ch.proposedValue}",
+                                            text = "${ch.displayKey}: ${ch.currentValue} → ${ch.proposedValue}",
                                             style = MaterialTheme.typography.bodySmall,
                                             fontWeight = FontWeight.SemiBold,
                                             color = Color.White
@@ -4692,7 +4801,7 @@ private fun BulkEditDialog(
                             } else if (parsed.totalChanges == 0) {
                                 "No changes yet (${parsed.unchangedCount} unchanged)"
                             } else {
-                                "Updating ${parsed.updatedCount} existing â€¢ Adding ${parsed.addedCount} new (${parsed.unchangedCount} unchanged)"
+                                "Updating ${parsed.updatedCount} existing • Adding ${parsed.addedCount} new (${parsed.unchangedCount} unchanged)"
                             },
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
@@ -4707,7 +4816,7 @@ private fun BulkEditDialog(
                         } else if (parsed.previewLines.isNotEmpty()) {
                             val extra = parsed.totalChanges - parsed.previewLines.size
                             val body = parsed.previewLines.joinToString("\n") +
-                                if (extra > 0) "\nâ€¦ and $extra more change(s)" else ""
+                                if (extra > 0) "\n… and $extra more change(s)" else ""
                             Text(
                                 text = body,
                                 style = MaterialTheme.typography.bodySmall,
@@ -4784,7 +4893,7 @@ private fun QuickValueActions(
                         buttons += "+1,000" to { onValueSelected((curLong + 1_000L).toString()) }
                     }
                     if (curLong in 1L..99_999_999L) {
-                        buttons += "Ã—10" to { onValueSelected((curLong * 10L).toString()) }
+                        buttons += "×10" to { onValueSelected((curLong * 10L).toString()) }
                     }
                     buttons += "999,999" to { onValueSelected("999999") }
                 }
@@ -5087,7 +5196,7 @@ fun PlaytimeScreen(
                 )
                 if (debuggableApps.isEmpty()) {
                     Text(
-                        text = "No patched/debuggable games yet â€” patch a game in Tab 1 first.",
+                        text = "No patched/debuggable games yet — patch a game in Tab 1 first.",
                         style = MaterialTheme.typography.labelSmall,
                         color = Color(0xFFA9D6CC)
                     )
@@ -5096,7 +5205,7 @@ fun PlaytimeScreen(
                         items(debuggableApps, key = { it.packageName }) { app ->
                             AssistChip(
                                 onClick = { onOpenGamePlaytime(app) },
-                                label = { Text("${app.label} â†’") }
+                                label = { Text("${app.label} →") }
                             )
                         }
                     }
@@ -5187,7 +5296,7 @@ fun PlaytimeScreen(
                 text = listOfNotNull(
                     usageStatusMsg.takeIf { it.isNotEmpty() },
                     activeRange.takeIf { it.isNotEmpty() }?.let { "Window: $it" }
-                ).joinToString(" â€¢ "),
+                ).joinToString(" • "),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -5212,9 +5321,11 @@ fun PlaytimeScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         } else {
+            val expandedUsagePkgState = remember { mutableStateOf<String?>(null) }
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                contentPadding = PaddingValues(vertical = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 items(
                     items = bucketEntries,
@@ -5223,19 +5334,36 @@ fun PlaytimeScreen(
                 ) { item ->
                     val app = appsByPkg[item.packageName]
                     val displayLabel = app?.label ?: item.packageName
-                    Card(Modifier.fillMaxWidth()) {
-                        Row(
-                            modifier = Modifier.padding(12.dp).fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                    val isExpanded = expandedUsagePkgState.value == item.packageName
+                    Card(
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .animateContentSize()
+                            .clickable {
+                                expandedUsagePkgState.value =
+                                    if (isExpanded) null else item.packageName
+                            }
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Column(Modifier.weight(1f)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    modifier = Modifier.weight(1f).padding(end = 8.dp)
                                 ) {
                                     Text(
                                         text = displayLabel,
+                                        style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.SemiBold,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
@@ -5244,22 +5372,37 @@ fun PlaytimeScreen(
                                     if (app?.isGame == true) {
                                         BadgePill(
                                             text = "GAME",
-                                            containerColor = Color(0xFFBE185D),
-                                            contentColor = Color.White
+                                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                                         )
                                     }
                                 }
-                                Text(
-                                    text = UsageStatsParser.formatMsReadable(item.totalTimeMs),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Text(
+                                        text = UsageStatsParser.formatMsReadable(item.totalTimeMs),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                    Text(
+                                        text = if (isExpanded) "▼" else "▶",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            if (isExpanded) {
+                                HorizontalDivider(
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
                                 )
                                 Text(
                                     text = item.packageName,
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
+                                    maxLines = 2,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 if (item.lastTimeUsed.isNotEmpty()) {
@@ -5269,12 +5412,14 @@ fun PlaytimeScreen(
                                         color = MaterialTheme.colorScheme.outline
                                     )
                                 }
-                            }
-                            Spacer(Modifier.width(8.dp))
-                            OutlinedButton(
-                                onClick = { confirmResetTarget = item.packageName to displayLabel }
-                            ) {
-                                Text("Reset")
+                                OutlinedButton(
+                                    onClick = { confirmResetTarget = item.packageName to displayLabel },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 48.dp)
+                                ) {
+                                    Text("Reset Usage Stats")
+                                }
                             }
                         }
                     }
@@ -5625,234 +5770,191 @@ private fun SettingsDialog(
                     }
                 }
 
-                HorizontalDivider()
-
-                Text(
-                    text = "App Icon Style",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Text(
-                    text = "Switch between the custom PocketMod icon, a clean Regular Icon, or a plain Settings gear icon.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                LauncherIconStyle.entries.forEach { style ->
-                    val isSelected = settings.iconStyle == style
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                if (!isSelected) onSwitchIcon(style)
-                            }
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                SettingsSectionCard(title = "App Icon") {
+                    LauncherIconStyle.entries.forEach { style ->
+                        val isSelected = settings.iconStyle == style
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    if (!isSelected) onSwitchIcon(style)
+                                }
                         ) {
-                            AppIconPreview(style = style, sizeDp = 36)
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    text = style.label,
-                                    fontWeight = FontWeight.SemiBold,
-                                    style = MaterialTheme.typography.bodyMedium
-                                )
-                                Text(
-                                    text = style.subtitle,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                AppIconPreview(style = style, sizeDp = 36)
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        text = style.label,
+                                        fontWeight = FontWeight.SemiBold,
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                    Text(
+                                        text = style.subtitle,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                                RadioButton(
+                                    selected = isSelected,
+                                    onClick = { if (!isSelected) onSwitchIcon(style) }
                                 )
                             }
-                            RadioButton(
-                                selected = isSelected,
-                                onClick = { if (!isSelected) onSwitchIcon(style) }
-                            )
                         }
                     }
                 }
 
-                HorizontalDivider()
-
-                Text(
-                    text = "Night Mode & Liquid Glass UI",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-
-                SettingsSwitchRow(
-                    title = "High-Contrast AMOLED Night Mode",
-                    subtitle = "Uses pure-black night surfaces with bright white & soft-pink text for reliable readability",
-                    checked = settings.nightModeEnabled,
-                    onCheckedChange = { onSettingsChanged(settings.copy(nightModeEnabled = it)) }
-                )
-
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text("Liquid Glass Frost Intensity", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                        Text("${settings.liquidGlassIntensity}%", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                SettingsSectionCard(title = "Appearance") {
+                    SettingsSwitchRow(
+                        title = "AMOLED Night Mode",
+                        subtitle = "Pure-black surfaces with high contrast",
+                        checked = settings.nightModeEnabled,
+                        onCheckedChange = { onSettingsChanged(settings.copy(nightModeEnabled = it)) }
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text("Glass Intensity", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                            Text("${settings.liquidGlassIntensity}%", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                        }
+                        Slider(
+                            value = settings.liquidGlassIntensity.toFloat(),
+                            onValueChange = { onSettingsChanged(settings.copy(liquidGlassIntensity = it.roundToInt())) },
+                            valueRange = 35f..100f
+                        )
                     }
-                    Slider(
-                        value = settings.liquidGlassIntensity.toFloat(),
-                        onValueChange = { onSettingsChanged(settings.copy(liquidGlassIntensity = it.roundToInt())) },
-                        valueRange = 35f..100f
+                    SettingsSwitchRow(
+                        title = "120Hz Peak Refresh",
+                        subtitle = "Use your display's highest refresh rate",
+                        checked = settings.peakRefreshRate,
+                        onCheckedChange = { onSettingsChanged(settings.copy(peakRefreshRate = it)) }
                     )
                 }
 
-                SettingsSwitchRow(
-                    title = "120Hz Peak Refresh Rate",
-                    subtitle = "Locks PocketMod to your Pixel display's highest refresh rate",
-                    checked = settings.peakRefreshRate,
-                    onCheckedChange = { onSettingsChanged(settings.copy(peakRefreshRate = it)) }
-                )
-
-                HorizontalDivider()
-
-                Text(
-                    text = "Fast Save Scanning Speed",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Text(
-                    text = settings.scanSpeedMode.description,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    ScanSpeedMode.entries.forEach { mode ->
-                        FilterChip(
-                            selected = settings.scanSpeedMode == mode,
-                            onClick = { onSettingsChanged(settings.copy(scanSpeedMode = mode)) },
-                            label = { Text(mode.label, style = MaterialTheme.typography.labelSmall) },
-                            modifier = Modifier.weight(1f)
-                        )
+                SettingsSectionCard(title = "Scanning") {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        ScanSpeedMode.entries.forEach { mode ->
+                            FilterChip(
+                                selected = settings.scanSpeedMode == mode,
+                                onClick = { onSettingsChanged(settings.copy(scanSpeedMode = mode)) },
+                                label = { Text(mode.label, style = MaterialTheme.typography.labelSmall, maxLines = 1) },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 48.dp)
+                            )
+                        }
                     }
+                    Text(
+                        text = settings.scanSpeedMode.description,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    SettingsSwitchRow(
+                        title = "Scan Cache (10 min)",
+                        subtitle = "Re-open recent scans instantly",
+                        checked = settings.cacheScanResults,
+                        onCheckedChange = { onSettingsChanged(settings.copy(cacheScanResults = it)) }
+                    )
+                    SettingsSwitchRow(
+                        title = "Skip SDK XML Files",
+                        subtitle = "Ignore AdMob, Firebase, and analytics files",
+                        checked = settings.skipSdkFilesDuringScan,
+                        onCheckedChange = { onSettingsChanged(settings.copy(skipSdkFilesDuringScan = it)) }
+                    )
+                    SettingsSwitchRow(
+                        title = "Scan Android/data Saves",
+                        subtitle = "Disable for faster internal-only scans",
+                        checked = settings.scanExternalData,
+                        onCheckedChange = { onSettingsChanged(settings.copy(scanExternalData = it)) }
+                    )
                 }
 
-                SettingsSwitchRow(
-                    title = "Instant Scan Cache (10 min)",
-                    subtitle = "Re-opens recently scanned games in <15ms instead of re-reading every file via Shizuku",
-                    checked = settings.cacheScanResults,
-                    onCheckedChange = { onSettingsChanged(settings.copy(cacheScanResults = it)) }
-                )
-
-                SettingsSwitchRow(
-                    title = "Skip Ad/Analytics XML Files on Scan",
-                    subtitle = "Skips AdMob, Firebase, AppLovin & UnityAds files in the shell before reading",
-                    checked = settings.skipSdkFilesDuringScan,
-                    onCheckedChange = { onSettingsChanged(settings.copy(skipSdkFilesDuringScan = it)) }
-                )
-
-                SettingsSwitchRow(
-                    title = "Scan External Android/data Saves",
-                    subtitle = "Checks /sdcard/Android/data/<pkg>/files (turn OFF for 2x faster scans if game uses internal saves)",
-                    checked = settings.scanExternalData,
-                    onCheckedChange = { onSettingsChanged(settings.copy(scanExternalData = it)) }
-                )
-
-                HorizontalDivider()
-
-                Text(
-                    text = "Save Editor & Modding Behavior",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-
-                SettingsSwitchRow(
-                    title = "Auto-Decode & Unpack Strings",
-                    subtitle = "Automatically unpacks Plain, URL, Base64, Base64+Gzip & Hex JSON strings into editable keys and re-encodes on save",
-                    checked = settings.expandEmbeddedJson,
-                    onCheckedChange = { onSettingsChanged(settings.copy(expandEmbeddedJson = it)) }
-                )
-
-                SettingsSwitchRow(
-                    title = "Hide SDK / Ad Keys by Default",
-                    subtitle = "Hides AdMob/Firebase/AppLovin clutter for faster scrolling",
-                    checked = settings.hideSdkByDefault,
-                    onCheckedChange = { onSettingsChanged(settings.copy(hideSdkByDefault = it)) }
-                )
-
-                SettingsSwitchRow(
-                    title = "Clear .xml.bak on Save",
-                    subtitle = "Prevents Android SharedPreferences from rolling back your edit on launch",
-                    checked = settings.removeBakOnSave,
-                    onCheckedChange = { onSettingsChanged(settings.copy(removeBakOnSave = it)) }
-                )
-
-                SettingsSwitchRow(
-                    title = "Auto-Sync Companion Keys",
-                    subtitle = "Automatically selects related level caps, mirror copies, lifetime totals, and ad flags when saving",
-                    checked = settings.autoSyncCompanions,
-                    onCheckedChange = { onSettingsChanged(settings.copy(autoSyncCompanions = it)) }
-                )
-
-                SettingsSwitchRow(
-                    title = "Auto-Launch Game After Saving",
-                    subtitle = "Immediately opens the edited game as soon as PocketMod finishes saving",
-                    checked = settings.autoLaunchAfterSave,
-                    onCheckedChange = { onSettingsChanged(settings.copy(autoLaunchAfterSave = it)) }
-                )
-
-                OutlinedButton(
-                    onClick = {
-                        val freedBytes = AppSettingsManager.clearAllCaches(context)
-                        val freedMb = String.format(Locale.US, "%.1f MB", freedBytes / (1024.0 * 1024.0))
-                        Toast.makeText(context, "Cleared scan & APK cache ($freedMb freed)", Toast.LENGTH_SHORT).show()
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Clear Scan & Modded APK Cache")
+                SettingsSectionCard(title = "Save Editor") {
+                    SettingsSwitchRow(
+                        title = "Auto-Decode Strings",
+                        subtitle = "Unpack Base64, URL, Gzip & JSON values",
+                        checked = settings.expandEmbeddedJson,
+                        onCheckedChange = { onSettingsChanged(settings.copy(expandEmbeddedJson = it)) }
+                    )
+                    SettingsSwitchRow(
+                        title = "Hide SDK Keys",
+                        subtitle = "Filter ad and analytics noise by default",
+                        checked = settings.hideSdkByDefault,
+                        onCheckedChange = { onSettingsChanged(settings.copy(hideSdkByDefault = it)) }
+                    )
+                    SettingsSwitchRow(
+                        title = "Clear .xml.bak on Save",
+                        subtitle = "Stop games from rolling back edits",
+                        checked = settings.removeBakOnSave,
+                        onCheckedChange = { onSettingsChanged(settings.copy(removeBakOnSave = it)) }
+                    )
+                    SettingsSwitchRow(
+                        title = "Sync Companion Keys",
+                        subtitle = "Update linked totals and caps together",
+                        checked = settings.autoSyncCompanions,
+                        onCheckedChange = { onSettingsChanged(settings.copy(autoSyncCompanions = it)) }
+                    )
+                    SettingsSwitchRow(
+                        title = "Auto-Launch After Save",
+                        subtitle = "Open the game right after saving",
+                        checked = settings.autoLaunchAfterSave,
+                        onCheckedChange = { onSettingsChanged(settings.copy(autoLaunchAfterSave = it)) }
+                    )
+                    OutlinedButton(
+                        onClick = {
+                            val freedBytes = AppSettingsManager.clearAllCaches(context)
+                            val freedMb = String.format(Locale.US, "%.1f MB", freedBytes / (1024.0 * 1024.0))
+                            Toast.makeText(context, "Cleared cache ($freedMb freed)", Toast.LENGTH_SHORT).show()
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                    ) {
+                        Text("Clear Scan & APK Cache")
+                    }
                 }
 
                 if (selectedApp != null && backups.isNotEmpty()) {
-                    HorizontalDivider()
-                    Text(
-                        text = "Backups for ${selectedApp.label}",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    backups.take(5).forEach { bk ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    text = bk.relativePath.substringAfterLast('/'),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = "${bk.relativePath} (${bk.sizeBytes} B)",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                            TextButton(
-                                enabled = shellService != null,
-                                onClick = { onRestoreBackup(bk) }
+                    SettingsSectionCard(title = "Backups • ${selectedApp.label}") {
+                        backups.take(5).forEach { bk ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text("Restore")
+                                Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                                    Text(
+                                        text = bk.relativePath.substringAfterLast('/'),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        text = "${bk.sizeBytes} bytes",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                TextButton(
+                                    enabled = shellService != null,
+                                    onClick = { onRestoreBackup(bk) },
+                                    modifier = Modifier.heightIn(min = 48.dp)
+                                ) {
+                                    Text("Restore")
+                                }
                             }
                         }
                     }
@@ -5866,6 +5968,34 @@ private fun SettingsDialog(
 }
 
 @Composable
+private fun SettingsSectionCard(
+    title: String,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            content()
+        }
+    }
+}
+
+@Composable
 private fun SettingsSwitchRow(
     title: String,
     subtitle: String,
@@ -5875,16 +6005,25 @@ private fun SettingsSwitchRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 48.dp)
             .clickable { onCheckedChange(!checked) },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Column(Modifier.weight(1f).padding(end = 8.dp)) {
-            Text(text = title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+        Column(Modifier.weight(1f).padding(end = 10.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
         }
         Switch(checked = checked, onCheckedChange = onCheckedChange)
@@ -5998,7 +6137,7 @@ private fun StringCodecPanel(
                 )
             } else {
                 Text(
-                    text = "Edit the readable text below â€” PocketMod automatically re-encodes it back into ${selectedFormat.label} in real time.",
+                    text = "Edit the readable text below — PocketMod automatically re-encodes it back into ${selectedFormat.label} in real time.",
                     style = MaterialTheme.typography.labelSmall,
                     color = Color(0xFFDDD6FE)
                 )
@@ -6066,7 +6205,7 @@ private fun UninstallAppDialog(
                     text = if (shizukuConnected) {
                         "Uninstall instantly via Shizuku (no Android confirmation popup), or use Android's standard uninstall prompt."
                     } else {
-                        "Shizuku is not connected â€” tap System Uninstall to remove the app using Android's standard uninstall dialog."
+                        "Shizuku is not connected — tap System Uninstall to remove the app using Android's standard uninstall dialog."
                     },
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -6177,7 +6316,7 @@ private fun AutoModDialog(
             Column {
                 Text("Auto-Mod: Coins, Level & XP")
                 Text(
-                    text = "$appLabel â€¢ ${activeCandidates.size} key(s) ready to update",
+                    text = "$appLabel • ${activeCandidates.size} key(s) ready to update",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -6213,7 +6352,7 @@ private fun AutoModDialog(
                     }
                     Text(
                         text = matchingPreset?.description
-                            ?: "Custom targets: ${options.coinsTarget} Coins â€¢ Level ${options.levelTarget} â€¢ ${options.xpTarget} XP.",
+                            ?: "Custom targets: ${options.coinsTarget} Coins • Level ${options.levelTarget} • ${options.xpTarget} XP.",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -6354,7 +6493,7 @@ private fun AutoModDialog(
                                         )
                                     }
                                     Text(
-                                        text = "${cand.currentValue} â†’ ${cand.proposedValue}  (${cand.entry.valueType})",
+                                        text = "${cand.currentValue} → ${cand.proposedValue}  (${cand.entry.valueType})",
                                         style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.primary
                                     )
@@ -6398,7 +6537,7 @@ private fun AutoModDialog(
                             ) {
                                 plan.skippedNotes.forEach { note ->
                                     Text(
-                                        text = "â€¢ ${note.displayKey}: ${note.reason}",
+                                        text = "• ${note.displayKey}: ${note.reason}",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = Color(0xFFCBD5E1)
                                     )
@@ -6591,7 +6730,7 @@ private fun ApkModStudioDialog(
             Column {
                 Text("APK Mod Studio")
                 Text(
-                    text = inspection?.let { "${it.packageName} â€¢ v${it.versionName} (${workingApk.length() / (1024 * 1024)} MB)" }
+                    text = inspection?.let { "${it.packageName} • v${it.versionName} (${workingApk.length() / (1024 * 1024)} MB)" }
                         ?: workingApk.name,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -6655,14 +6794,14 @@ private fun ApkModStudioDialog(
                                 ) {
                                     Text("Package & Build Info", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
                                     Text("Package: ${info.packageName}", style = MaterialTheme.typography.labelSmall)
-                                    Text("Version: ${info.versionName} (code ${info.versionCode}) â€¢ SDK ${info.minSdk}â€“${info.targetSdk}", style = MaterialTheme.typography.labelSmall)
+                                    Text("Version: ${info.versionName} (code ${info.versionCode}) • SDK ${info.minSdk}–${info.targetSdk}", style = MaterialTheme.typography.labelSmall)
                                     Text(
-                                        text = "Engine: ${if (info.hasUnityIl2Cpp) "Unity IL2CPP (libil2cpp.so)" else "Dalvik/ART (${info.dexCount} DEX file(s))"} â€¢ ${info.nativeLibs.size} native .so libs",
+                                        text = "Engine: ${if (info.hasUnityIl2Cpp) "Unity IL2CPP (libil2cpp.so)" else "Dalvik/ART (${info.dexCount} DEX file(s))"} • ${info.nativeLibs.size} native .so libs",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.primary
                                     )
                                     Text(
-                                        text = "Flags: debuggable=${info.isDebuggable} â€¢ allowBackup=${info.allowBackup} â€¢ Ad components=${info.adComponentCount}",
+                                        text = "Flags: debuggable=${info.isDebuggable} • allowBackup=${info.allowBackup} • Ad components=${info.adComponentCount}",
                                         style = MaterialTheme.typography.labelSmall
                                     )
                                 }
@@ -6690,7 +6829,7 @@ private fun ApkModStudioDialog(
                                             color = if (sig.isVerified) Color(0xFF4ADE80) else Color(0xFFF87171)
                                         )
                                         Text(
-                                            text = "SHA-256: ${sig.sha256Fingerprint.take(35)}â€¦",
+                                            text = "SHA-256: ${sig.sha256Fingerprint.take(35)}…",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -6732,7 +6871,7 @@ private fun ApkModStudioDialog(
                                                         }
                                                     }.onSuccess { signedFile ->
                                                         onWorkingApkUpdated(signedFile)
-                                                        statusBanner = "Signed ${signedFile.name} (v1 + v2 + v3) â€” ready to install!"
+                                                        statusBanner = "Signed ${signedFile.name} (v1 + v2 + v3) — ready to install!"
                                                     }.onFailure { err ->
                                                         statusBanner = "Sign failed: ${err.message}"
                                                     }
@@ -7017,7 +7156,7 @@ private fun ApkModStudioDialog(
                         3 -> {
                             // ACTIVITIES / HIDDEN DEBUG LAUNCHER TAB
                             Text(
-                                text = "Declared Activities (${info.activities.size}) â€” launch exported or debug screens via Shizuku (`am start`).",
+                                text = "Declared Activities (${info.activities.size}) — launch exported or debug screens via Shizuku (`am start`).",
                                 style = MaterialTheme.typography.bodySmall
                             )
                             if (info.activities.isEmpty()) {
@@ -7152,7 +7291,7 @@ private fun SigningKeystoreDialog(
             Column {
                 Text("APK Signing Keystore")
                 Text(
-                    text = currentConfig?.let { "Active: Custom (${it.keystoreFileName} â€¢ alias: ${it.keyAlias})" }
+                    text = currentConfig?.let { "Active: Custom (${it.keystoreFileName} • alias: ${it.keyAlias})" }
                         ?: "Active: Built-in PocketMod Key (CN=PocketMod)",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -7188,7 +7327,7 @@ private fun SigningKeystoreDialog(
                                 color = Color(0xFFFF7EB6)
                             )
                             Text(
-                                text = "File: ${currentConfig.keystoreFileName} (${currentConfig.storeType}) â€¢ Alias: ${currentConfig.keyAlias}",
+                                text = "File: ${currentConfig.keystoreFileName} (${currentConfig.storeType}) • Alias: ${currentConfig.keyAlias}",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = Color(0xFFCBD5E1)
                             )
@@ -7587,7 +7726,7 @@ private fun CreateAppMakerDialog(
                                 )
                             }
                             Text(
-                                text = if (showCloudConfig) "â–¼" else "â–¶",
+                                text = if (showCloudConfig) "▼" else "▶",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -7796,7 +7935,7 @@ private fun CreateAppMakerDialog(
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                             Text(
-                                text = "Package: ${built.packageName} â€¢ Export or build your APK directly below:",
+                                text = "Package: ${built.packageName} • Export or build your APK directly below:",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )

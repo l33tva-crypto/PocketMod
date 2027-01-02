@@ -2721,6 +2721,118 @@ if (isJsonBlob) {
         return runCatching { URLDecoder.decode(rawKey, "UTF-8") }.getOrDefault(rawKey)
     }
 
+    /**
+     * Produces a concise, readable card title for long nested/encoded save keys
+     * without altering the underlying raw key used by search and editing.
+     */
+    fun summarizeKeyTitle(rawKey: String, maxLen: Int = 34): String {
+        val decoded = decodeDisplayKey(rawKey).trim()
+        if (decoded.isEmpty()) return "(Unnamed key)"
+
+        val nestedParts = decoded
+            .split(" -> ", " :: ", " / ", "/")
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+
+        val candidate = if (nestedParts.size >= 2) {
+            val tail = nestedParts.takeLast(2).map { shortenSegment(it) }
+            if (tail[0].equals(tail[1], ignoreCase = true)) tail[1] else "${tail[0]} › ${tail[1]}"
+        } else {
+            val dotParts = decoded.split('.').map { it.trim() }.filter { it.isNotEmpty() }
+            if (dotParts.size >= 3) {
+                val tail = dotParts.takeLast(2).map { shortenSegment(it) }
+                if (tail[0].equals(tail[1], ignoreCase = true)) tail[1] else "${tail[0]} › ${tail[1]}"
+            } else {
+                shortenSegment(decoded)
+            }
+        }
+
+        return truncateSmart(candidate, maxLen)
+    }
+
+    private fun shortenSegment(seg: String): String {
+        val cleaned = seg
+            .replace(Regex("""\[(\d+)\]"""), " #$1")
+            .trim()
+        if (cleaned.length <= 28 && cleaned.contains(' ')) return cleaned
+
+        // Handle long hex hashes / UUIDs inside key names
+        if (uuidRegex.matches(cleaned)) {
+            return "ID ${cleaned.take(6)}…"
+        }
+        if (cleaned.length >= 24 && cleaned.all { it.isDigit() || it.lowercaseChar() in 'a'..'f' }) {
+            return "Hash ${cleaned.take(6)}…"
+        }
+
+        val words = cleaned
+            .replace(Regex("([a-z0-9])([A-Z])"), "$1 $2")
+            .replace(Regex("([A-Z]+)([A-Z][a-z])"), "$1 $2")
+            .split(Regex("[_\\-.\\s]+"))
+            .filter { it.isNotEmpty() }
+
+        if (words.isEmpty()) return cleaned
+        val noise = setOf("com", "org", "net", "pref", "prefs", "shared", "data", "game", "app", "default", "key")
+        val trimmed = if (words.size >= 4) {
+            words.dropWhile { it.lowercase(Locale.US) in noise }.ifEmpty { words }
+        } else {
+            words
+        }
+        val selected = if (trimmed.size > 4) trimmed.takeLast(4) else trimmed
+        return selected.joinToString(" ") { w ->
+            when {
+                w.all { it.isUpperCase() } && w.length in 2..4 -> w
+                else -> w.lowercase(Locale.US).replaceFirstChar { it.uppercaseChar() }
+            }
+        }
+    }
+
+    /**
+     * Produces a short preview of a save value so long JSON, Base64, or hash blobs
+     * do not crowd Save Editor cards.
+     */
+    fun summarizeValuePreview(rawValue: String, valueType: String, maxLen: Int = 26): String {
+        val trimmed = rawValue.trim()
+        if (trimmed.isEmpty()) return "(empty)"
+        if (valueType.equals("boolean", ignoreCase = true)) {
+            return if (trimmed.equals("true", ignoreCase = true)) "ON (true)" else "OFF (false)"
+        }
+        if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
+            val count = runCatching { JSONObject(trimmed).length() }.getOrNull()
+            return if (count != null) "JSON ($count keys)" else "JSON (${trimmed.length} chars)"
+        }
+        if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
+            val count = runCatching { JSONArray(trimmed).length() }.getOrNull()
+            return if (count != null) "List ($count items)" else "JSON list (${trimmed.length} chars)"
+        }
+        if (uuidRegex.matches(trimmed)) {
+            return "ID ${trimmed.take(6)}…${trimmed.takeLast(4)}"
+        }
+        if (hexHashRegex.matches(trimmed)) {
+            return "Hash (${trimmed.length} hex)"
+        }
+        if (trimmed.length >= 44 && !trimmed.contains(' ') && base64LikeRegex.matches(trimmed)) {
+            return "Encoded (${trimmed.length} chars)"
+        }
+        val singleLine = trimmed.replace(Regex("\\s+"), " ")
+        return truncateSmart(singleLine, maxLen)
+    }
+
+    fun shortFileName(relativePath: String): String {
+        val file = relativePath.substringAfterLast('/')
+        return file.ifBlank { relativePath }
+    }
+
+    private fun truncateSmart(text: String, maxLen: Int): String {
+        if (text.length <= maxLen) return text
+        val slice = text.take(maxLen - 1)
+        val lastSpace = slice.lastIndexOf(' ')
+        return if (lastSpace >= maxLen / 2) {
+            slice.substring(0, lastSpace).trimEnd() + "…"
+        } else {
+            slice.trimEnd() + "…"
+        }
+    }
+
     private fun tokenize(input: String): List<String> {
         val spaced = input
             .replace(Regex("([a-z0-9])([A-Z])"), "$1 $2")
@@ -2743,4 +2855,3 @@ if (isJsonBlob) {
         return sign + formatPlainNumber(abs(delta), isWhole)
     }
 }
-
