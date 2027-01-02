@@ -1,5 +1,4 @@
-﻿package com.pocketmod.app
-import androidx.compose.foundation.layout.Arrangement`r`nimport androidx.compose.foundation.layout.Row`r`nimport androidx.compose.foundation.layout.fillMaxWidth`r`nimport androidx.compose.foundation.layout.padding`r`nimport androidx.compose.material3.TextButton`r`nimport androidx.compose.runtime.LaunchedEffect`r`nimport androidx.compose.runtime.getValue`r`nimport androidx.compose.runtime.mutableStateOf`r`nimport androidx.compose.runtime.remember`r`nimport androidx.compose.runtime.setValue`r`nimport androidx.compose.ui.platform.LocalClipboardManager`r`nimport androidx.compose.ui.text.AnnotatedString
+package com.pocketmod.app
 
 import android.Manifest
 import android.content.ClipData
@@ -189,16 +188,16 @@ enum class AppSortOption(val label: String) {
     NEWEST_INSTALLED("Newest"),
     RECENTLY_UPDATED("Updated"),
     DEBUGGABLE_FIRST("Debuggable"),
-    NAME_ASC("Aâ€“Z"),
-    NAME_DESC("Zâ€“A")
+    NAME_ASC("A–Z"),
+    NAME_DESC("Z–A")
 }
 
 enum class SaveSortOption(val label: String) {
     GAMEPLAY_FIRST("Gameplay First"),
     CATEGORY("Category"),
-    KEY_ASC("Key Aâ€“Z"),
-    VALUE_DESC("Highâ€“Low"),
-    VALUE_ASC("Lowâ€“High"),
+    KEY_ASC("Key A–Z"),
+    VALUE_DESC("High–Low"),
+    VALUE_ASC("Low–High"),
     FILE_PATH("File"),
     TYPE("Type")
 }
@@ -1386,46 +1385,61 @@ fun PatcherScreen(
             modifier = Modifier.fillMaxWidth()
         )
 
-        LazyRow(
-            Modifier.padding(vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            item(key = "patcher_view_label") {
-                Text("View:", style = MaterialTheme.typography.labelMedium)
-            }
-            items(PatcherGroupMode.entries, key = { it.name }) { mode ->
-                FilterChip(
-                    selected = groupMode == mode,
-                    onClick = { groupMode = mode },
-                    label = { Text(mode.label) }
+        val patcherActiveFilterCount =
+            (if (groupMode != PatcherGroupMode.GROUPED) 1 else 0) +
+                (if (sortOption != AppSortOption.GAMES_FIRST) 1 else 0) +
+                (if (hidePairip && pairipCount > 0) 1 else 0)
+        val patcherFilterSummary = buildList {
+            add(groupMode.label)
+            add(sortOption.label)
+            if (hidePairip && pairipCount > 0) add("Pairip Hidden")
+        }.joinToString(" • ")
+
+        PocketModFilterMenuButton(
+            summary = patcherFilterSummary,
+            activeCount = patcherActiveFilterCount,
+            sections = listOf(
+                FilterRadioSection(
+                    title = "View",
+                    options = PatcherGroupMode.entries.map { it.label },
+                    selectedIndex = PatcherGroupMode.entries.indexOf(groupMode),
+                    onSelectIndex = { idx -> groupMode = PatcherGroupMode.entries[idx] }
+                ),
+                FilterRadioSection(
+                    title = "Sort",
+                    options = AppSortOption.entries.map { it.label },
+                    selectedIndex = AppSortOption.entries.indexOf(sortOption),
+                    onSelectIndex = { idx -> sortOption = AppSortOption.entries[idx] }
                 )
-            }
-            if (pairipCount > 0) {
-                item(key = "hide_pairip") {
-                    FilterChip(
-                        selected = hidePairip,
-                        onClick = { hidePairip = !hidePairip },
-                        label = {
-                            Text(if (hidePairip) "Pairip Hidden ($pairipCount)" else "Hide Pairip ($pairipCount)")
+            ),
+            toggles = if (pairipCount > 0) {
+                listOf(
+                    FilterToggleOption(
+                        label = "Hide Pairip ($pairipCount)",
+                        checked = hidePairip,
+                        onToggle = { hidePairip = !hidePairip }
+                    )
+                )
+            } else {
+                emptyList()
+            },
+            actions = if (patcherActiveFilterCount > 0) {
+                listOf(
+                    FilterActionOption(
+                        label = "Reset Filters",
+                        onClick = {
+                            groupMode = PatcherGroupMode.GROUPED
+                            sortOption = AppSortOption.GAMES_FIRST
+                            hidePairip = false
                         }
                     )
-                }
-            }
-            item(key = "sort_label") {
-                Text("Sort:", style = MaterialTheme.typography.labelMedium)
-            }
-            item(span = { androidx.compose.foundation.lazy.GridItemSpan(maxLineSpan) }) {
-    PocketModFilterDropdown(
-        selectedLabel = sortOption.label,
-        options = AppSortOption.entries.map { it.label },
-        onSelectIndex = { idx -> sortOption = AppSortOption.entries[idx] },
-        label = "Sort"
-    )
-}
                 )
-            }
-        }
+            } else {
+                emptyList()
+            },
+            testTag = "patcher_filters_menu",
+            modifier = Modifier.padding(vertical = 8.dp)
+        )
 
         if (isScanningPairip) {
             Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
@@ -2588,7 +2602,6 @@ fun SaveEditorScreen(
     var isApplyingAutoMod by remember { mutableStateOf(false) }
     var groupMode by remember { mutableStateOf(SaveGroupMode.BY_CATEGORY) }
     var collapsedGroupIds by remember { mutableStateOf<Set<String>>(emptySet()) }
-    var showSaveFilters by remember { mutableStateOf(false) }
     var showSaveGuide by remember { mutableStateOf(false) }
     var filtered by remember { mutableStateOf<List<ExplainedSaveEntry>>(emptyList()) }
     var groupedSections by remember { mutableStateOf<List<SaveEntryGroup>>(emptyList()) }
@@ -3142,27 +3155,85 @@ fun SaveEditorScreen(
             modifier = Modifier.fillMaxWidth()
         )
 
+        val defaultHideSdk = settings.hideSdkByDefault
+        val saveActiveFilterCount =
+            (if (groupMode != SaveGroupMode.BY_CATEGORY) 1 else 0) +
+                (if (sortOption != SaveSortOption.GAMEPLAY_FIRST) 1 else 0) +
+                (if (sdkCount > 0 && hideSdk != defaultHideSdk) 1 else 0)
+        val saveFilterSummary = buildList {
+            add(groupMode.label)
+            add(sortOption.label)
+            if (sdkCount > 0 && hideSdk) add("SDK Hidden")
+        }.joinToString(" • ")
+
+        val saveMenuActions = buildList {
+            if (groupMode != SaveGroupMode.FLAT && groupedSections.size >= 2) {
+                val anyExpanded = groupedSections.any { it.id !in collapsedGroupIds }
+                add(
+                    FilterActionOption(
+                        label = if (anyExpanded) "Collapse All Groups" else "Expand All Groups",
+                        onClick = {
+                            collapsedGroupIds = if (anyExpanded) {
+                                groupedSections.mapTo(HashSet()) { it.id }
+                            } else {
+                                emptySet()
+                            }
+                        }
+                    )
+                )
+            }
+            if (saveActiveFilterCount > 0) {
+                add(
+                    FilterActionOption(
+                        label = "Reset Filters",
+                        onClick = {
+                            groupMode = SaveGroupMode.BY_CATEGORY
+                            onSortOptionChanged(SaveSortOption.GAMEPLAY_FIRST)
+                            onHideSdkChanged(defaultHideSdk)
+                        }
+                    )
+                )
+            }
+        }
+
+        PocketModFilterMenuButton(
+            summary = saveFilterSummary,
+            activeCount = saveActiveFilterCount,
+            sections = listOf(
+                FilterRadioSection(
+                    title = "Group",
+                    options = SaveGroupMode.entries.map { it.label },
+                    selectedIndex = SaveGroupMode.entries.indexOf(groupMode),
+                    onSelectIndex = { idx -> groupMode = SaveGroupMode.entries[idx] }
+                ),
+                FilterRadioSection(
+                    title = "Sort",
+                    options = SaveSortOption.entries.map { it.label },
+                    selectedIndex = SaveSortOption.entries.indexOf(sortOption),
+                    onSelectIndex = { idx -> onSortOptionChanged(SaveSortOption.entries[idx]) }
+                )
+            ),
+            toggles = if (sdkCount > 0) {
+                listOf(
+                    FilterToggleOption(
+                        label = "Hide SDK / system keys ($sdkCount)",
+                        checked = hideSdk,
+                        onToggle = { onHideSdkChanged(!hideSdk) }
+                    )
+                )
+            } else {
+                emptyList()
+            },
+            actions = saveMenuActions,
+            testTag = "save_filters_menu",
+            modifier = Modifier.padding(top = 6.dp, bottom = 2.dp)
+        )
+
         LazyRow(
-            Modifier.padding(top = 4.dp, bottom = 4.dp),
+            Modifier.padding(bottom = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            item(key = "toggle_sort_group") {
-                FilterChip(
-                    selected = showSaveFilters,
-                    onClick = { showSaveFilters = !showSaveFilters },
-                    label = { Text("${groupMode.label} â€¢ ${sortOption.label}") }
-                )
-            }
-            if (sdkCount > 0) {
-                item(key = "hide_sdk") {
-                    FilterChip(
-                        selected = hideSdk,
-                        onClick = { onHideSdkChanged(!hideSdk) },
-                        label = { Text(if (hideSdk) "SDK Hidden ($sdkCount)" else "Hide SDK ($sdkCount)") }
-                    )
-                }
-            }
             if (unparsedFiles.isNotEmpty()) {
                 item(key = "unparsed_files") {
                     AssistChip(
@@ -3173,56 +3244,6 @@ fun SaveEditorScreen(
             }
             items(quickChips, key = { it }) { chip ->
                 AssistChip(onClick = { onSearchChanged(chip) }, label = { Text(chip) })
-            }
-        }
-
-        if (showSaveFilters) {
-            Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)
-            ) {
-                Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        item(key = "save_group_label") {
-                            Text("Group:", style = MaterialTheme.typography.labelSmall)
-                        }
-                        items(SaveGroupMode.entries, key = { it.name }) { mode ->
-                            FilterChip(
-                                selected = groupMode == mode,
-                                onClick = { groupMode = mode },
-                                label = { Text(mode.label) }
-                            )
-                        }
-                        if (groupMode != SaveGroupMode.FLAT && groupedSections.size >= 2) {
-                            item(key = "expand_collapse_all") {
-                                val anyExpanded = groupedSections.any { it.id !in collapsedGroupIds }
-                                AssistChip(
-                                    onClick = {
-                                        collapsedGroupIds = if (anyExpanded) {
-                                            groupedSections.mapTo(HashSet()) { it.id }
-                                        } else {
-                                            emptySet()
-                                        }
-                                    },
-                                    label = { Text(if (anyExpanded) "Collapse All" else "Expand All") }
-                                )
-                            }
-                        }
-                    }
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        item(key = "save_sort_label") {
-                            Text("Sort:", style = MaterialTheme.typography.labelSmall)
-                        }
-                        items(SaveSortOption.entries, key = { it.name }) { option ->
-                            FilterChip(
-                                selected = sortOption == option,
-                                onClick = { onSortOptionChanged(option) },
-                                label = { Text(option.label) }
-                            )
-                        }
-                    }
-                }
             }
         }
 
@@ -4908,32 +4929,56 @@ fun PlaytimeScreen(
 
         Spacer(Modifier.height(6.dp))
 
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            items(UsageBucket.entries, key = { it.name }) { bucket ->
-                FilterChip(
-                    selected = selectedBucket == bucket,
-                    onClick = { selectedBucket = bucket },
-                    label = { Text(bucket.label) }
+        val usageActiveFilterCount =
+            (if (selectedBucket != UsageBucket.DAILY) 1 else 0) +
+                (if (gamesOnly) 1 else 0) +
+                (if (!sortByTime) 1 else 0)
+        val usageFilterSummary = buildList {
+            add(selectedBucket.label)
+            add(if (sortByTime) "Most Played" else "A–Z")
+            if (gamesOnly) add("Games Only")
+        }.joinToString(" • ")
+
+        PocketModFilterMenuButton(
+            summary = usageFilterSummary,
+            activeCount = usageActiveFilterCount,
+            sections = listOf(
+                FilterRadioSection(
+                    title = "Time Period",
+                    options = UsageBucket.entries.map { it.label },
+                    selectedIndex = UsageBucket.entries.indexOf(selectedBucket),
+                    onSelectIndex = { idx -> selectedBucket = UsageBucket.entries[idx] }
+                ),
+                FilterRadioSection(
+                    title = "Sort",
+                    options = listOf("Most Played", "A–Z"),
+                    selectedIndex = if (sortByTime) 0 else 1,
+                    onSelectIndex = { idx -> sortByTime = (idx == 0) }
                 )
-            }
-            item(key = "usage_games_only") {
-                FilterChip(
-                    selected = gamesOnly,
-                    onClick = { gamesOnly = !gamesOnly },
-                    label = { Text("Games Only") }
+            ),
+            toggles = listOf(
+                FilterToggleOption(
+                    label = "Games Only",
+                    checked = gamesOnly,
+                    onToggle = { gamesOnly = !gamesOnly }
                 )
-            }
-            item(key = "usage_sort") {
-                FilterChip(
-                    selected = sortByTime,
-                    onClick = { sortByTime = !sortByTime },
-                    label = { Text(if (sortByTime) "Most Played" else "Aâ€“Z") }
+            ),
+            actions = if (usageActiveFilterCount > 0) {
+                listOf(
+                    FilterActionOption(
+                        label = "Reset Filters",
+                        onClick = {
+                            selectedBucket = UsageBucket.DAILY
+                            gamesOnly = false
+                            sortByTime = true
+                        }
+                    )
                 )
-            }
-        }
+            } else {
+                emptyList()
+            },
+            testTag = "usage_filters_menu"
+        )
 
         Spacer(Modifier.height(6.dp))
 
