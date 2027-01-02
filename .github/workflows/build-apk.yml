@@ -9,6 +9,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -63,18 +65,78 @@ jobs:
           chmod +x gradlew || true
           gradle --no-daemon assembleRelease --stacktrace --console=plain 2>&1 | tee build-release.log
 
+      - name: Prepare versioned APK
+        id: apk_info
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION_NAME=$(sed -nE 's/.*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' app/build.gradle.kts | head -n 1)
+          VERSION_CODE=$(sed -nE 's/.*versionCode[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' app/build.gradle.kts | head -n 1)
+          if [ -z "$VERSION_NAME" ]; then
+            VERSION_NAME="1.0"
+          fi
+          if [ -z "$VERSION_CODE" ]; then
+            VERSION_CODE="1"
+          fi
+          APK_SRC="app/build/outputs/apk/release/app-release.apk"
+          APK_NAME="PocketMod-v${VERSION_NAME}.apk"
+          mkdir -p dist
+          cp "$APK_SRC" "dist/$APK_NAME"
+          APK_SIZE=$(du -h "dist/$APK_NAME" | cut -f1)
+          RELEASE_TAG="v${VERSION_NAME}"
+          {
+            echo "version_name=$VERSION_NAME"
+            echo "version_code=$VERSION_CODE"
+            echo "apk_name=$APK_NAME"
+            echo "apk_path=dist/$APK_NAME"
+            echo "apk_size=$APK_SIZE"
+            echo "release_tag=$RELEASE_TAG"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Publish APK to GitHub Releases
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APK_NAME: ${{ steps.apk_info.outputs.apk_name }}
+          APK_PATH: ${{ steps.apk_info.outputs.apk_path }}
+          VERSION_NAME: ${{ steps.apk_info.outputs.version_name }}
+          VERSION_CODE: ${{ steps.apk_info.outputs.version_code }}
+          RELEASE_TAG: ${{ steps.apk_info.outputs.release_tag }}
+          APK_SIZE: ${{ steps.apk_info.outputs.apk_size }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TITLE="PocketMod v${VERSION_NAME} (build ${VERSION_CODE})"
+          NOTES="Direct sideload APK built automatically by GitHub Actions.\n\n- File: \`${APK_NAME}\` (${APK_SIZE})\n- Commit: \`${GITHUB_SHA::7}\`"
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "$APK_PATH" --clobber --repo "$GITHUB_REPOSITORY"
+            gh release edit "$RELEASE_TAG" --title "$TITLE" --notes "$(printf '%b' "$NOTES")" --latest --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$RELEASE_TAG" "$APK_PATH" \
+              --target "$GITHUB_SHA" \
+              --title "$TITLE" \
+              --notes "$(printf '%b' "$NOTES")" \
+              --latest \
+              --repo "$GITHUB_REPOSITORY"
+          fi
+
       - name: Summarize build result on success
         if: success()
+        env:
+          APK_NAME: ${{ steps.apk_info.outputs.apk_name }}
+          APK_SIZE: ${{ steps.apk_info.outputs.apk_size }}
+          RELEASE_TAG: ${{ steps.apk_info.outputs.release_tag }}
+        shell: bash
         run: |
-          APK_PATH="app/build/outputs/apk/release/app-release.apk"
-          if [ -f "$APK_PATH" ]; then
-            APK_SIZE=$(du -h "$APK_PATH" | cut -f1)
-            {
-              echo "### PocketMod Release APK Built"
-              echo "- **Artifact:** \`PocketMod-APK\`"
-              echo "- **File:** \`app-release.apk\` ($APK_SIZE)"
-            } >> "$GITHUB_STEP_SUMMARY"
-          fi
+          DOWNLOAD_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/${APK_NAME}"
+          RELEASE_URL="https://github.com/${GITHUB_REPOSITORY}/releases/tag/${RELEASE_TAG}"
+          {
+            echo "### PocketMod Release APK Ready"
+            echo "- **Direct APK Download:** [${APK_NAME}](${DOWNLOAD_URL}) (${APK_SIZE})"
+            echo "- **Release Page:** [View ${RELEASE_TAG}](${RELEASE_URL})"
+            echo "- **Artifact Backup:** \`PocketMod-APK\`"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Summarize error on failure
         if: failure()
@@ -98,7 +160,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: PocketMod-APK
-          path: app/build/outputs/apk/release/app-release.apk
+          path: ${{ steps.apk_info.outputs.apk_path }}
           if-no-files-found: error
 
       - name: Upload Build Log on Failure
