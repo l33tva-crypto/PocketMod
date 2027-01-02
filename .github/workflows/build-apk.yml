@@ -8,50 +8,23 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Set up JDK 17
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
-      - name: Configure Google Maven Central mirror to avoid HTTP 429 rate limits
+      - name: Verify Google Services config
         run: |
-          mkdir -p ~/.gradle/init.d
-          cat << 'EOF' > ~/.gradle/init.d/maven-mirror.gradle
-          settingsEvaluated { settings ->
-              settings.pluginManagement.repositories.all { repo ->
-                  if (repo instanceof MavenArtifactRepository) {
-                      def url = repo.url.toString()
-                      if (url.startsWith('https://repo.maven.apache.org/maven2') || url.startsWith('https://repo1.maven.org/maven2')) {
-                          repo.setUrl('https://maven-central.storage-download.googleapis.com/maven2/')
-                      }
-                  }
-              }
-              settings.dependencyResolutionManagement.repositories.all { repo ->
-                  if (repo instanceof MavenArtifactRepository) {
-                      def url = repo.url.toString()
-                      if (url.startsWith('https://repo.maven.apache.org/maven2') || url.startsWith('https://repo1.maven.org/maven2')) {
-                          repo.setUrl('https://maven-central.storage-download.googleapis.com/maven2/')
-                      }
-                  }
-              }
-          }
-          allprojects {
-              buildscript {
-                  repositories.all { repo ->
-                      if (repo instanceof MavenArtifactRepository) {
-                          def url = repo.url.toString()
-                          if (url.startsWith('https://repo.maven.apache.org/maven2') || url.startsWith('https://repo1.maven.org/maven2')) {
-                              repo.setUrl('https://maven-central.storage-download.googleapis.com/maven2/')
-                          }
-                      }
-                  }
-              }
-          }
-          EOF
+          if [ ! -f app/google-services.json ]; then
+            echo "::error::app/google-services.json is missing from the repository."
+            exit 1
+          fi
 
       - name: Ensure persistent keystores exist
         run: |
@@ -80,14 +53,58 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.10.2'
+          gradle-version: '9.3.1'
           cache-provider: basic
 
       - name: Build Release APK
-        run: gradle assembleRelease --stacktrace
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x gradlew || true
+          gradle --no-daemon assembleRelease --stacktrace --console=plain 2>&1 | tee build-release.log
+
+      - name: Summarize build result on success
+        if: success()
+        run: |
+          APK_PATH="app/build/outputs/apk/release/app-release.apk"
+          if [ -f "$APK_PATH" ]; then
+            APK_SIZE=$(du -h "$APK_PATH" | cut -f1)
+            {
+              echo "### PocketMod Release APK Built"
+              echo "- **Artifact:** \`PocketMod-APK\`"
+              echo "- **File:** \`app-release.apk\` ($APK_SIZE)"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Summarize error on failure
+        if: failure()
+        shell: bash
+        run: |
+          {
+            echo "### PocketMod Release Build Failed"
+            echo ""
+            echo "Last 80 lines of \`build-release.log\`:"
+            echo '```text'
+            if [ -f build-release.log ]; then
+              tail -n 80 build-release.log
+            else
+              echo "build-release.log was not created (failure happened before Gradle started)."
+            fi
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: PocketMod-APK
           path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+
+      - name: Upload Build Log on Failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PocketMod-Build-Log
+          path: build-release.log
+          if-no-files-found: warn
